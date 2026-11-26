@@ -242,8 +242,8 @@ const navList = [
   {
     title: 'Solutions',
     children: [
-      { title: 'APP Growth',svg:appSvg, path: '/services/app-growth' },
-      { title: 'E-commerce Growth',svg:ecommerceSvg,  path: '/services/ecommerce-growth' }
+      { title: 'APP Growth',svg:appSvg, path: '/services/app-growth-acquisition' },
+      { title: 'E-commerce Growth',svg:ecommerceSvg,  path: '/services/ecommerce-management-growth' }
     ]
   },
   { title: 'Capabilities',

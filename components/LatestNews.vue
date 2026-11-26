@@ -1,7 +1,7 @@
 <template>
   <section ref="sectionRef" class="w-full bg-[#FAFCFE] pt-12 pb-16 md:py-24 overflow-hidden">
     <div class="max-w-site mx-auto px-[15px] md:px-[32px] lg:px-[64px]">
-      <div 
+      <div
         class="mb-8 md:mb-12"
         v-motion
         :initial="{ opacity: 0, y: 30 }"
@@ -15,22 +15,23 @@
         </p>
       </div>
 
-      <div 
+      <div
         class="flex flex-col md:flex-row md:items-center gap-1 md:gap-5 mb-8 md:mb-12"
         v-motion
         :initial="{ opacity: 0, y: 20 }"
         :visible="{ opacity: 1, y: 0, transition: { duration: 600, delay: 100 } }"
       >
         <span class="text-[20px] font-bold text-[#111218] shrink-0">Filter:</span>
-        
+
         <div class="flex items-center gap-1 md:gap-5 overflow-x-auto no-scrollbar -mx-[15px] px-[15px] md:mx-0 md:px-0 py-1">
-          <button 
-            v-for="cat in dynamicCategories" 
+          <button
+            v-for="cat in dynamicCategories"
             :key="cat.value"
+            type="button"
             @click="handleCategoryChange(cat.value)"
-            class="md:px-6 md:py-2 px-5 py-0 pb-0.5 rounded-[80px] text-[14px] md:text-[16px] transition-all duration-300 cursor-pointer capitalize shrink-0 whitespace-nowrap h-[32px]  md:h-[40px]"
-            :class="currentCategory === cat.value 
-              ? 'bg-[#6253FC] text-white' 
+            class="md:px-6 md:py-2 px-5 py-0 pb-0.5 rounded-[80px] text-[14px] md:text-[16px] transition-all duration-300 cursor-pointer capitalize shrink-0 whitespace-nowrap h-[32px] md:h-[40px]"
+            :class="currentCategory === cat.value
+              ? 'bg-[#6253FC] text-white'
               : 'bg-transparent text-[#627293] hover:text-[#1763F5]'"
           >
             {{ cat.label }}
@@ -38,7 +39,7 @@
         </div>
       </div>
 
-      <div v-if="loading">
+      <div v-if="isLoading">
         <div class="grid grid-cols-1 gap-5 md:hidden mb-8">
           <div v-for="n in 6" :key="'m-sk-' + n" class="bg-white rounded-[16px] p-4 border border-[#CCE0FF]/40 animate-pulse min-h-[340px]">
             <div class="w-full h-[180px] rounded-[12px] bg-[#E1EDFE]/60 mb-4"></div>
@@ -67,22 +68,22 @@
       </div>
 
       <div v-else>
-        
         <div class="hidden md:block">
           <template v-if="pcList.length > 0">
-            <div class="flex flex-col gap-6 mb-14">
-              <NuxtLink 
-                v-for="(item, index) in pcList" 
+            <div class="flex flex-col gap-6">
+              <NuxtLink
+                v-for="(item, index) in pcList"
                 :key="'pc-' + (item.id || index)"
                 :to="`/article/${item.slug || item.id}`"
                 class="bg-white rounded-[20px] p-5 border border-[#E9EBF1] hover:border-[#6253FC] hover:bg-[#EDF3FF] hover:shadow-[2px_3px_6px_0px_#6253FC52] transition-all duration-300 flex items-center gap-4 md:gap-[60px] group"
               >
                 <div class="w-[33%] rounded-[8px] overflow-hidden bg-[#EDF3FF] shrink-0">
-                  <img 
+                  <img
                     v-if="item.cover_image"
-                    :src="getFileUrl(item, item.cover_image)" 
+                    :src="getFileUrl(item, item.cover_image)"
                     :alt="item.title"
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    :loading="index < 2 ? 'eager' : 'lazy'"
                   />
                 </div>
 
@@ -103,10 +104,10 @@
               </NuxtLink>
             </div>
 
-            <!-- PC端数字翻页器 -->
             <div v-if="pcTotalPages > 1" class="flex items-center justify-center gap-6 pt-2">
-              <button 
+              <button
                 v-if="pcPage > 1"
+                type="button"
                 @click="handlePcPageChange(pcPage - 1)"
                 class="w-8 h-8 rounded-lg flex items-center justify-center text-[#A9B3C6] hover:text-[#1763F5] cursor-pointer"
               >
@@ -114,8 +115,9 @@
               </button>
               <template v-for="(page, idx) in paginationItems" :key="'page-' + idx">
                 <span v-if="page === '...'" class="w-9 h-9 flex items-center justify-center text-[#A9B3C6]">...</span>
-                <button 
+                <button
                   v-else
+                  type="button"
                   @click="handlePcPageChange(page)"
                   class="w-8 h-8 rounded-lg flex items-center justify-center text-[16px] cursor-pointer font-bold"
                   :class="pcPage === page ? 'text-[#1763F5]' : 'text-[#A9B3C6]'"
@@ -123,8 +125,9 @@
                   {{ page }}
                 </button>
               </template>
-              <button 
+              <button
                 v-if="pcPage < pcTotalPages"
+                type="button"
                 @click="handlePcPageChange(pcPage + 1)"
                 class="w-8 h-8 rounded-lg flex items-center justify-center text-[#A9B3C6] hover:text-[#1763F5] cursor-pointer"
               >
@@ -139,16 +142,22 @@
         </div>
 
         <div class="block md:hidden">
-          <div class="grid grid-cols-1 gap-5 mb-10">
-            <NuxtLink 
-              v-for="(item, index) in mobileList" 
+          <div class="grid grid-cols-1 gap-5">
+            <NuxtLink
+              v-for="(item, index) in mobileList"
               :key="'m-' + (item.id || index)"
               :to="`/article/${item.slug || item.id}`"
               class="w-full bg-white rounded-[16px] p-4 border border-[#E9EBF1] active:border-[#6253FC] transition-colors flex flex-col justify-between block"
             >
               <div>
                 <div class="w-full h-[174px] rounded-[4px] overflow-hidden mb-6 bg-white">
-                  <img v-if="item.cover_image" :src="getFileUrl(item, item.cover_image)" :alt="item.title" class="w-full h-full object-cover" />
+                  <img
+                    v-if="item.cover_image"
+                    :src="getFileUrl(item, item.cover_image)"
+                    :alt="item.title"
+                    class="w-full h-full object-cover"
+                    :loading="index < 2 ? 'eager' : 'lazy'"
+                  />
                 </div>
                 <span class="text-[14px] font-bold text-[#1763F5] capitalize block mb-3">
                   {{ item.category ? item.category.replace(/-/g, ' ') : 'News' }}
@@ -163,28 +172,31 @@
           </div>
 
           <div v-if="hasMoreMobile" class="text-center pb-4">
-            <button @click="handleLoadMoreMobile" :disabled="loadingMore" class="text-[#6253FC] font-bold text-[14px] py-2 px-4 cursor-pointer flex items-center justify-center gap-1.5 m-auto">
+            <button
+              type="button"
+              @click="handleLoadMoreMobile"
+              :disabled="loadingMore"
+              class="text-[#6253FC] font-bold text-[14px] py-2 px-4 cursor-pointer flex items-center justify-center gap-1.5 m-auto"
+            >
               <span>{{ loadingMore ? 'Loading...' : 'Explore More' }}</span>
               <svg width="8" height="6" viewBox="0 0 8 6" fill="none" class="mt-0.5">
-                <path d="M-0.000312805 1.192L1.19169 0L3.83969 2.728L6.48769 0L7.67969 1.192L3.83969 5.04L-0.000312805 1.192Z" fill="#6253FC"/>
+                <path d="M-0.000312805 1.192L1.19169 0L3.83969 2.728L6.48769 0L7.67969 1.192L3.83969 5.04L-0.000312805 1.192Z" fill="#6253FC" />
               </svg>
             </button>
           </div>
         </div>
-
       </div>
-
     </div>
   </section>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 
 const { $pb } = useNuxtApp()
 
 const sectionRef = ref(null)
-const loading = ref(true)
+const switching = ref(false)
 
 const dynamicCategories = ref([{ label: 'All', value: 'all' }])
 const currentCategory = ref('all')
@@ -207,108 +219,130 @@ const getFileUrl = (record, filename) => {
   return $pb.files.getURL(record, filename)
 }
 
-const getQueryFilter = () => {
+const escapeFilter = (val) => String(val ?? '').replace(/"/g, '\\"')
+
+const getQueryFilter = (categoryValue = currentCategory.value) => {
   let filterStr = 'select = "published"'
-  if (currentCategory.value !== 'all') {
-    filterStr += ` && category = "${currentCategory.value}"`
+  if (categoryValue !== 'all') {
+    filterStr += ` && category = "${escapeFilter(categoryValue)}"`
   }
   return filterStr
 }
 
-const fetchCategoriesAndPc = async () => {
+const fetchCategories = async () => {
   try {
-    const allPublished = await $pb.collection('article').getFullList({
+    const records = await $pb.collection('article').getFullList({
       filter: 'select = "published"',
-      sort: '-created',
-      requestKey: null,
+      fields: 'category',
+      requestKey: null
     })
 
     const categoriesSet = new Set()
-    allPublished.forEach(item => {
+    for (const item of records) {
       if (item.category) categoriesSet.add(item.category)
-    })
+    }
 
     dynamicCategories.value = [
       { label: 'All', value: 'all' },
-      ...Array.from(categoriesSet).map(cat => ({
-        label: cat.replace(/-/g, ' '),
+      ...Array.from(categoriesSet).map((cat) => ({
+        label: String(cat).replace(/-/g, ' '),
         value: cat
       }))
     ]
-
-    const resultList = await $pb.collection('article').getList(pcPage.value, pcPerPage, {
-      sort: '-created',
-      filter: getQueryFilter(),
-      requestKey: null,
-    })
-    
-    pcList.value = resultList.items || []
-    pcPage.value = resultList.page || 1
-    pcTotalPages.value = resultList.totalPages || 1
   } catch (error) {
-    if (!error.isAbort) {
-      console.error('Failed to fetch PC articles:', error)
+    if (!error?.isAbort) {
+      console.error('Failed to fetch categories:', error)
     }
   }
 }
 
-const fetchMobileArticles = async (page = 1, append = false) => {
-  try {
-    if (append) loadingMore.value = true
-    const resultList = await $pb.collection('article').getList(page, mobilePerPage, {
-      sort: '-created',
-      filter: getQueryFilter(),
-      requestKey: null,
-    })
-    if (append) {
-      mobileList.value = [...mobileList.value, ...(resultList.items || [])]
-    } else {
-      mobileList.value = resultList.items || []
-    }
-    mobilePage.value = resultList.page || 1
-    mobileTotalPages.value = resultList.totalPages || 1
-  } catch (error) {
-    if (!error.isAbort) {
-      console.error('Failed to fetch Mobile articles:', error)
-    }
-  } finally {
-    loadingMore.value = false
-  }
+const fetchPcPage = async (page = 1, categoryValue = currentCategory.value) => {
+  const resultList = await $pb.collection('article').getList(page, pcPerPage, {
+    sort: '-created',
+    filter: getQueryFilter(categoryValue),
+    requestKey: null
+  })
+  pcList.value = resultList.items || []
+  pcPage.value = resultList.page || 1
+  pcTotalPages.value = resultList.totalPages || 1
+  return resultList
 }
+
+const fetchMobilePage = async (page = 1, append = false, categoryValue = currentCategory.value) => {
+  const resultList = await $pb.collection('article').getList(page, mobilePerPage, {
+    sort: '-created',
+    filter: getQueryFilter(categoryValue),
+    requestKey: null
+  })
+  if (append) {
+    mobileList.value = [...mobileList.value, ...(resultList.items || [])]
+  } else {
+    mobileList.value = resultList.items || []
+  }
+  mobilePage.value = resultList.page || 1
+  mobileTotalPages.value = resultList.totalPages || 1
+  return resultList
+}
+
+const { pending } = await useAsyncData('latest-news-init', async () => {
+  await Promise.all([
+    fetchCategories(),
+    fetchPcPage(1, 'all'),
+    fetchMobilePage(1, false, 'all')
+  ])
+  return true
+})
+
+const isLoading = computed(() => pending.value || switching.value)
 
 const handleCategoryChange = async (catValue) => {
   if (currentCategory.value === catValue) return
   currentCategory.value = catValue
-  loading.value = true
+  switching.value = true
   pcPage.value = 1
   mobilePage.value = 1
-  
-  await Promise.all([
-    fetchCategoriesAndPc(),
-    fetchMobileArticles(1, false)
-  ])
-  loading.value = false
+
+  try {
+    await Promise.all([
+      fetchPcPage(1, catValue),
+      fetchMobilePage(1, false, catValue)
+    ])
+  } catch (error) {
+    if (!error?.isAbort) {
+      console.error('Failed to filter articles:', error)
+    }
+  } finally {
+    switching.value = false
+  }
 }
 
 const handlePcPageChange = async (targetPage) => {
   if (targetPage === pcPage.value || targetPage < 1 || targetPage > pcTotalPages.value) return
-  pcPage.value = targetPage
-  const resultList = await $pb.collection('article').getList(pcPage.value, pcPerPage, {
-    sort: '-created',
-    filter: getQueryFilter(),
-    requestKey: null,
-  })
-  pcList.value = resultList.items || []
-  
-  if (sectionRef.value && import.meta.client) {
-    const top = sectionRef.value.getBoundingClientRect().top + window.scrollY - 80
-    window.scrollTo({ top, behavior: 'smooth' })
+  try {
+    await fetchPcPage(targetPage, currentCategory.value)
+    if (sectionRef.value && import.meta.client) {
+      const top = sectionRef.value.getBoundingClientRect().top + window.scrollY - 80
+      window.scrollTo({ top, behavior: 'smooth' })
+    }
+  } catch (error) {
+    if (!error?.isAbort) {
+      console.error('Failed to change PC page:', error)
+    }
   }
 }
 
 const handleLoadMoreMobile = async () => {
   if (loadingMore.value || !hasMoreMobile.value) return
-  await fetchMobileArticles(mobilePage.value + 1, true)
+  loadingMore.value = true
+  try {
+    await fetchMobilePage(mobilePage.value + 1, true, currentCategory.value)
+  } catch (error) {
+    if (!error?.isAbort) {
+      console.error('Failed to load more mobile articles:', error)
+    }
+  } finally {
+    loadingMore.value = false
+  }
 }
 
 const paginationItems = computed(() => {
@@ -319,19 +353,9 @@ const paginationItems = computed(() => {
   if (current >= total - 2) return [1, '...', total - 2, total - 1, total]
   return [1, '...', current - 1, current, current + 1, '...', total]
 })
-
-onMounted(async () => {
-  loading.value = true
-  await Promise.all([
-    fetchCategoriesAndPc(),
-    fetchMobileArticles(1, false)
-  ])
-  loading.value = false
-})
 </script>
 
 <style scoped>
-/* 隐藏移动端筛选栏横向滚动条 */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
