@@ -94,11 +94,11 @@
                 y: 0,
                 transition: { duration: 800, type: 'spring', delay: 150 + idx * 100 }
               }"
-              class="flex flex-col justify-between rounded-[12px] md:rounded-[20px] border border-[#E9EBF1] bg-white p-4 pb-6 md:p-[20px] md:pb-6 shadow-[2px_3px_6px_0px_#A9B3C652] md:min-h-[360px]"
+              class="flex flex-col justify-between rounded-[12px] md:rounded-[20px] border border-[#E9EBF1] bg-white p-4 pb-6 md:p-[20px] md:pb-6 shadow-[2px_3px_6px_0px_#A9B3C652] md:min-h-[360px] hover:shadow-[2px_3px_6px_0px_#6253FC52] group"
             >
               <div>
                 <span
-                  class="mb-8 inline-block h-5 w-5 rounded-[8px]"
+                  class="mb-8 inline-block h-5 w-5 rounded-[8px] transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12"
                   :style="{ backgroundColor: DOT_COLORS[idx % DOT_COLORS.length] }"
                   aria-hidden="true"
                 />
@@ -160,7 +160,7 @@
               <img
                 :src="imgSrc"
                 :alt="`${blog.title} visual ${idx + 1}`"
-                class="h-[220px] w-full object-cover md:h-[300px]"
+                class="w-full object-cover"
                 loading="lazy"
               />
             </div>
@@ -254,14 +254,16 @@ const { data: blog, pending } = await useAsyncData(
     const param = String(route.params.id || '').trim()
     if (!param) return null
 
+    const expandFields = 'partner_logo,project_challenges,project_outcomes'
+
     try {
       return await $pb.collection('blogs').getOne(param, {
-        expand: 'partner_logo'
+        expand: expandFields
       })
     } catch {
       const safeParam = param.replace(/"/g, '\\"')
       return await $pb.collection('blogs').getFirstListItem(`slug = "${safeParam}"`, {
-        expand: 'partner_logo'
+        expand: expandFields
       })
     }
   },
@@ -270,44 +272,20 @@ const { data: blog, pending } = await useAsyncData(
   }
 )
 
+const getExpandedRecords = (record, fieldName) => {
+  const expanded = record?.expand?.[fieldName]
+  if (!expanded) return []
+  return Array.isArray(expanded) ? expanded : [expanded]
+}
+
 const challengeCards = computed(() => {
-  const raw = blog.value?.project_challenges || ''
-  if (!raw.trim()) return []
-
-  const itemMatches = [
-    ...raw.matchAll(
-      /<div[^>]*class=["'][^"']*\bitem\b[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*(?=<div[^>]*class=["'][^"']*\bitem\b|$)/gi
-    )
-  ]
-  if (itemMatches.length) {
-    return itemMatches
-      .map((match) => {
-        const block = match[1] || ''
-        const titleMatch = block.match(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i)
-        const title = titleMatch ? stripTags(titleMatch[1]) : ''
-        const withoutTitle = titleMatch ? block.replace(titleMatch[0], '') : block
-        const descMatch = withoutTitle.match(/<div[^>]*>([\s\S]*?)<\/div>/i)
-        const desc = (descMatch ? descMatch[1] : withoutTitle).trim()
-        return { title, desc }
-      })
-      .filter((card) => card.title || stripTags(card.desc))
-  }
-
-  if (import.meta.client) {
-    const parser = new DOMParser()
-    const doc = parser.parseFromString(raw, 'text/html')
-    const nodes = Array.from(doc.querySelectorAll('.item'))
-    if (nodes.length) {
-      return nodes.map((el) => {
-        const h = el.querySelector('h1, h2, h3, h4, h5, h6')
-        const title = h ? h.textContent.trim() : ''
-        if (h) h.remove()
-        return { title, desc: el.innerHTML.trim() }
-      })
-    }
-  }
-
-  return []
+  const expandedChallenges = getExpandedRecords(blog.value, 'project_challenges')
+  return expandedChallenges
+    .map((item) => ({
+      title: stripTags(item?.title || ''),
+      desc: String(item?.content ?? '').trim()
+    }))
+    .filter((card) => card.title || stripTags(card.desc))
 })
 
 const parsedProjectContent = computed(() => {
@@ -330,51 +308,44 @@ const contentTextHtml = computed(() => parsedProjectContent.value.textHtml)
 const contentImages = computed(() => parsedProjectContent.value.images)
 
 const outcomesData = computed(() => {
-  const raw = blog.value?.project_outcomes || ''
-  if (!raw.trim()) return { title: '', items: [] }
-
-  if (import.meta.client) {
-    const parser = new DOMParser()
-    const doc = parser.parseFromString(raw, 'text/html')
-
-    const titleEl = doc.querySelector('.title')
-    const title = titleEl ? titleEl.innerHTML.trim() : ''
-
-    const itemEls = Array.from(doc.querySelectorAll('.items'))
-    const items = itemEls
-      .map((el) => {
-        const descEl = el.querySelector('.desc')
-        const desc = descEl ? descEl.innerHTML.trim() : ''
-
-        const ps = Array.from(el.querySelectorAll('p')).filter((p) => p !== descEl)
-        const value = ps.length
-          ? stripTags(ps.map((p) => p.innerHTML).join(' '))
-          : stripTags(descEl ? el.innerHTML.replace(descEl.outerHTML, '') : el.innerHTML)
-
-        return { value, desc }
-      })
-      .filter((item) => item.value || item.desc)
-
-    return { title, items }
+  const expandedOutcomes = getExpandedRecords(blog.value, 'project_outcomes')
+  if (!expandedOutcomes.length) {
+    return { title: '', items: [] }
   }
 
-  const titleMatch = raw.match(/<div[^>]*class=["'][^"']*\btitle\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i)
-  const title = titleMatch ? titleMatch[1].trim() : ''
+  const firstTitle = String(expandedOutcomes[0]?.title || '').trim()
+  const hasHeadingPrefix =
+    firstTitle && !/^\s*[+-]?\d/.test(stripTags(firstTitle)) && expandedOutcomes.length > 1
+  const title = hasHeadingPrefix ? firstTitle : ''
+  const metricRecords = hasHeadingPrefix ? expandedOutcomes.slice(1) : expandedOutcomes
 
-  const items = []
-  const itemMatches = [...raw.matchAll(/<div[^>]*class=["'][^"']*\bitems\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi)]
-  for (const match of itemMatches) {
-    const inner = match[1] || ''
-    const descMatch = inner.match(/<p[^>]*class=["'][^"']*\bdesc\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i)
-    const desc = descMatch ? descMatch[1].trim() : ''
-    const withoutDesc = descMatch ? inner.replace(descMatch[0], '') : inner
-    const valueMatch = withoutDesc.match(/<p[^>]*>([\s\S]*?)<\/p>/i)
-    const value = valueMatch ? stripTags(valueMatch[1]) : stripTags(withoutDesc)
+  const items = metricRecords
+    .map((rec) => {
+      const rawTitle = String(rec?.title || '').trim()
+      const rawContent = String(rec?.content ?? '').trim()
 
-    if (value || desc) {
-      items.push({ value, desc })
-    }
-  }
+      if (rawContent) {
+        return {
+          value: stripTags(rawTitle),
+          desc: rawContent
+        }
+      }
+
+      const plainTitle = stripTags(rawTitle)
+      const match = plainTitle.match(/^([+-]?\d[\d.,%xX+\-]*)\s*(.*)$/)
+      if (match && match[2]) {
+        return {
+          value: match[1].trim(),
+          desc: match[2].trim()
+        }
+      }
+
+      return {
+        value: plainTitle,
+        desc: ''
+      }
+    })
+    .filter((item) => item.value || item.desc)
 
   return { title, items }
 })
