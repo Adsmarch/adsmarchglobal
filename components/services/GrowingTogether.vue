@@ -1,5 +1,7 @@
 <template>
-  <section class="w-full bg-[#F0F5FF] text-[#111218] py-12 md:py-24 overflow-hidden">
+  <section
+    v-if="partnersList.length > 0"
+   class="w-full bg-[#F0F5FF] text-[#111218] py-12 md:py-24 overflow-hidden">
     <div class="max-w-site mx-auto px-[15px] md:px-[32px] xl:px-[64px] w-full">
       <div
         v-motion

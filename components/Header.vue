@@ -17,16 +17,14 @@
             <NuxtLink 
               v-if="!item.children || item.children.length === 0" 
               :to="item.path" 
-              class="flex items-center px-4 py-2 rounded-full text-[13px] 2xl:text-[14px] transition-all duration-200"
-              :class="isItemActive(item) ? 'bg-[#E1EDFE] text-[#0043FF] font-bold' : 'text-[#627293] hover:text-[#0043FF] hover:bg-[#E1EDFE] hover:[text-shadow:_0.6px_0_0_currentColor]'"
+              class="flex items-center px-4 py-2 rounded-full text-[13px] 2xl:text-[14px] transition-all duration-200 text-[#627293] hover:text-[#0043FF] hover:bg-[#E1EDFE] hover:[text-shadow:_0.6px_0_0_currentColor]"
             >
               {{ item.title }}
             </NuxtLink>
 
             <div 
               v-else 
-              class="flex items-center px-4 py-2 rounded-full text-[13px] 2xl:text-[14px] transition-all duration-200"
-              :class="isItemActive(item) ? 'bg-[#EAF1FC] text-[#0043FF] font-bold' : 'text-[#627293] hover:text-[#0043FF] hover:bg-[#E1EDFE] hover:[text-shadow:_0.6px_0_0_currentColor]'"
+              class="flex items-center px-4 py-2 rounded-full text-[13px] 2xl:text-[14px] transition-all duration-200 text-[#627293] hover:text-[#0043FF] hover:bg-[#E1EDFE] hover:[text-shadow:_0.6px_0_0_currentColor]"
             >
               {{ item.title }}
             </div>
@@ -105,19 +103,16 @@
         v-if="isMobileMenuOpen" 
         class="xl:hidden fixed inset-x-0 top-[64px] bottom-0 h-[calc(100vh-64px)] bg-[#EDF3FF] backdrop-blur-lg z-[60] px-[20px] md:px-[40px] py-8 flex flex-col justify-between overflow-y-auto shadow-2xl"
       >
-        <!-- 导航列表区域 -->
         <div class="flex-1 space-y-4 pb-10">
           <div 
             v-for="(item, index) in navList" 
             :key="index"
           >
-            <!-- 没有子级的导航项：默认显示右箭头 -->
             <NuxtLink 
               v-if="!item.children || item.children.length === 0"
               :to="item.path"
               @click="isMobileMenuOpen = false"
-              class="flex items-center justify-between text-[16px] space-y-6 py-2"
-              :class="isItemActive(item) ? 'text-[#1763F5]' : 'text-[#627293]'"
+              class="flex items-center justify-between text-[16px] space-y-6 py-2 text-[#627293]"
             >
               <span>{{ item.title }}</span>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="!m-0">
@@ -125,12 +120,11 @@
               </svg>
             </NuxtLink>
 
-            <!-- 有子级的导航项：折叠显示 +，展开显示蓝色减号 - 且标题变蓝 -->
             <div 
               v-else
               @click="toggleSubMenu(index)"
               class="flex items-center justify-between text-[16px] font-medium cursor-pointer py-2"
-              :class="openSubMenuIndices.includes(index) || isItemActive(item) ? 'text-[#1763F5]' : 'text-[#627293]'"
+              :class="openSubMenuIndices.includes(index) ? 'text-[#1763F5]' : 'text-[#627293]'"
             >
               <span>{{ item.title }}</span>
               <span :class="openSubMenuIndices.includes(index) ? 'text-[#1763F5]' : 'text-[#627293]'">
@@ -143,7 +137,6 @@
               </span>
             </div>
 
-            <!-- 子菜单 -->
             <div 
               v-if="item.children && openSubMenuIndices.includes(index)" 
               class="space-y-2 pt-2"
@@ -192,22 +185,7 @@ import creativeSvg from '../assets/image/menu/creative.svg'
 import influencerSvg from '../assets/image/menu/marketing.svg'
 import seoGeoSvg from '../assets/image/menu/seo-geo.svg'
 
-const route = useRoute()
-
 const { open } = useContactModal()
-
-const isItemActive = (item) => {
-  const match = (path) => {
-    if (path === '/insights') {
-      return route.path === path || route.path.startsWith('/insight/')
-    }
-    return route.path === path || route.path.startsWith(path + '/')
-  }
-  if (item.children && item.children.length > 0) {
-    return item.children.some(sub => match(sub.path))
-  }
-  return match(item.path)
-}
 
 const isMobileMenuOpen = ref(false)
 
