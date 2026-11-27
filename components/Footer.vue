@@ -113,19 +113,19 @@
       </div>
 
       <div 
-        class="lg:mb-16 md:pt-8 pt-6 border-t border-[#9BC2FF] flex flex-col md:flex-row items-center justify-between gap-6"
+        class="lg:mb-16 md:pt-8 pt-6 border-t border-[#A9B3C6] md:border-[#9BC2FF] flex flex-col md:flex-row items-center justify-between gap-6"
         v-motion
         :initial="{ opacity: 0, y: 20 }"
         :visibleOnce="{ opacity: 1, y: 0, transition: { duration: 600, delay: 200, ease: 'easeOut' } }"
       >
         
-        <div class="flex flex-wrap items-center justify-center md:justify-start md:gap-6 gap-3 md:text-[14px] md:text-[#627293] text-[12px] text-[#CCE0FF]">
+        <div class="flex flex-wrap items-center justify-center md:justify-start md:gap-6 gap-3 md:text-[14px] text-[#627293] text-[12px]">
           <span>© AdsMarch, 2026</span>
           <a href="#" class="hover:text-[#1763F5] transition-colors">Privacy Policy</a>
           <a href="#" class="hover:text-[#1763F5] transition-colors">Terms Of Use</a>
         </div>
 
-        <div v-if="socialLinks.length > 0" class="flex items-center gap-5 md:text-[#627293] text-[#CCE0FF]">
+        <div v-if="socialLinks.length > 0" class="flex items-center gap-5 text-[#627293]">
           <a
             v-for="item in socialLinks"
             :key="item.id"

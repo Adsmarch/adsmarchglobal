@@ -191,6 +191,7 @@ const fetchBlogs = async () => {
   try {
     loading.value = true
     const resultList = await $pb.collection('blogs').getList(1, 6, {
+      filter: 'status = "published"',
       sort: '-created',
       expand: 'partner_logo',
     })
