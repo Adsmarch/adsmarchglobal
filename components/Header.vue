@@ -6,7 +6,7 @@
         <img src="/logo.png" alt="AdsMarch Logo" class="h-6 xl:h-[28px] w-auto" />
       </NuxtLink>
 
-      <div class="flex items-center space-x-4 xl:space-x-8 2xl:gap-[64px] xl:gap-[32px] h-full">
+      <div class="flex items-center space-x-2 xl:space-x-8 2xl:gap-[64px] xl:gap-[32px] h-full">
         
         <nav class="hidden lg:flex items-center space-x-1 h-full">
           <div 
@@ -17,14 +17,16 @@
             <NuxtLink 
               v-if="!item.children || item.children.length === 0" 
               :to="item.path" 
-              class="flex items-center px-4 py-2 rounded-full text-[13px] 2xl:text-[14px] transition-all duration-200 text-[#627293] hover:text-[#0043FF] hover:bg-[#E1EDFE] hover:[text-shadow:_0.6px_0_0_currentColor]"
+              class="flex items-center px-4 py-2 rounded-full text-[13px] 2xl:text-[14px] transition-all duration-200"
+              :class="isItemActive(item) ? 'bg-[#E1EDFE] text-[#0043FF] font-bold' : 'text-[#627293] hover:text-[#0043FF] hover:bg-[#E1EDFE] hover:[text-shadow:_0.6px_0_0_currentColor]'"
             >
               {{ item.title }}
             </NuxtLink>
 
             <div 
               v-else 
-              class="flex items-center px-4 py-2 rounded-full text-[13px] 2xl:text-[14px] transition-all duration-200 text-[#627293] hover:text-[#0043FF] hover:bg-[#E1EDFE] hover:[text-shadow:_0.6px_0_0_currentColor]"
+              class="flex items-center px-4 py-2 rounded-full text-[13px] 2xl:text-[14px] transition-all duration-200"
+              :class="isItemActive(item) ? 'bg-[#EAF1FC] text-[#0043FF] font-bold' : 'text-[#627293] hover:text-[#0043FF] hover:bg-[#E1EDFE] hover:[text-shadow:_0.6px_0_0_currentColor]'"
             >
               {{ item.title }}
             </div>
@@ -48,7 +50,7 @@
           </div>
         </nav>
 
-        <div class="flex items-center space-x-3 xl:space-x-2 shrink-0 h-full">
+        <div class="flex items-center space-x-3 md:space-x-2 shrink-0 h-full">
           <button 
             @click="open()" 
             class="hidden md:flex items-center px-4 py-2 rounded-full text-[13px] 2xl:text-[14px] transition-all duration-200 text-[#627293] hover:text-[#0043FF] hover:bg-[#E1EDFE] hover:[text-shadow:_0.6px_0_0_currentColor]">
@@ -112,7 +114,8 @@
               v-if="!item.children || item.children.length === 0"
               :to="item.path"
               @click="isMobileMenuOpen = false"
-              class="flex items-center justify-between text-[16px] space-y-6 py-2 text-[#627293]"
+              class="flex items-center justify-between text-[16px] space-y-6 py-2"
+              :class="isItemActive(item) ? 'text-[#1763F5]' : 'text-[#627293]'"
             >
               <span>{{ item.title }}</span>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="!m-0">
@@ -124,7 +127,7 @@
               v-else
               @click="toggleSubMenu(index)"
               class="flex items-center justify-between text-[16px] font-medium cursor-pointer py-2"
-              :class="openSubMenuIndices.includes(index) ? 'text-[#1763F5]' : 'text-[#627293]'"
+              :class="openSubMenuIndices.includes(index) || isItemActive(item) ? 'text-[#1763F5]' : 'text-[#627293]'"
             >
               <span>{{ item.title }}</span>
               <span :class="openSubMenuIndices.includes(index) ? 'text-[#1763F5]' : 'text-[#627293]'">
@@ -185,7 +188,22 @@ import creativeSvg from '../assets/image/menu/creative.svg'
 import influencerSvg from '../assets/image/menu/marketing.svg'
 import seoGeoSvg from '../assets/image/menu/seo-geo.svg'
 
+const route = useRoute()
+
 const { open } = useContactModal()
+
+const isItemActive = (item) => {
+  const match = (path) => {
+    if (path === '/insights') {
+      return route.path === path || route.path.startsWith('/insight/')
+    }
+    return route.path === path || route.path.startsWith(path + '/')
+  }
+  if (item.children && item.children.length > 0) {
+    return item.children.some(sub => match(sub.path))
+  }
+  return match(item.path)
+}
 
 const isMobileMenuOpen = ref(false)
 
@@ -217,13 +235,13 @@ const toggleSubMenu = (index) => {
 }
 
 const navList = [
-  {
-    title: 'Solutions',
-    children: [
-      { title: 'APP Growth',svg:appSvg, path: '/services/app-growth-acquisition' },
-      { title: 'E-commerce Growth',svg:ecommerceSvg,  path: '/services/ecommerce-management-growth' }
-    ]
-  },
+  // {
+  //   title: 'Solutions',
+  //   children: [
+  //     { title: 'APP Growth',svg:appSvg, path: '/services/app-growth' },
+  //     { title: 'E-commerce Growth',svg:ecommerceSvg,  path: '/services/ecommerce' }
+  //   ]
+  // },
   { title: 'Capabilities',
     children: [
       { title: 'App Growth & User Acquisition',svg:appSvg, path: '/services/app-growth-acquisition' },

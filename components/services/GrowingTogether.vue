@@ -10,7 +10,7 @@
         class="mb-8 md:mb-12"
       >
         <h2 class="text-[28px] sm:text-[36px] md:text-[44px] xl:text-[48px] font-bold text-[#1763F5] leading-[1.25] mb-3 md:mb-4 break-keep">
-          Growing Together
+          {{ title }}
         </h2>
 
         <div
@@ -94,6 +94,10 @@
 import { ref, watch, onUnmounted } from 'vue'
 
 const props = defineProps({
+  title: {
+    type: String,
+    default: 'Growing Together'
+  },
   partnersList: {
     type: Array,
     default: () => []

@@ -10,7 +10,7 @@
         :visible="{ opacity: 1, y: 0, transition: { duration: 600, ease: 'easeOut' } }"
       >
         <h2 class="text-[28px] sm:text-[36px] md:text-[44px] xl:text-[48px] font-bold tracking-[-0.02em] text-[#111218] leading-[1.2]">
-          Our Services
+          {{ title || 'Our Services' }}
         </h2>
       </div>
 
@@ -64,7 +64,7 @@
               pauseOnMouseEnter: true
             }"
             :pagination="{
-              el: '.our-services-pagination-m',
+              el: paginationSelector,
               clickable: true
             }"
             @swiper="onSwiper"
@@ -106,7 +106,9 @@
             </SwiperSlide>
           </Swiper>
 
-          <div class="our-services-pagination-m flex items-center justify-center gap-[8px] mt-6"></div>
+          <div
+          class="flex items-center justify-center gap-[8px] mt-6" 
+          :class="[`our-services-pagination-${props.swiperId}`]"></div>
         </div>
 
         <div v-if="servicesList.length > 0" class="hidden md:grid md:grid-cols-6 gap-5 xl:gap-6">
@@ -174,6 +176,10 @@ import 'swiper/css'
 import 'swiper/css/pagination'
 
 const props = defineProps({
+  title: {
+    type: String,
+    default: ''
+  },
   servicesList: {
     type: Array,
     default: () => []
@@ -185,10 +191,15 @@ const props = defineProps({
   loading: {
     type: Boolean,
     default: false
+  },
+  swiperId: {
+    type: String,
+    default: 'services'
   }
 })
 
 const swiperRef = ref(null)
+const paginationSelector = computed(() => `.our-services-pagination-${props.swiperId}`)
 
 const onSwiper = (swiper) => {
   swiperRef.value = swiper
@@ -206,7 +217,6 @@ const getServicePoints = (item) => {
     .filter((val) => typeof val === 'string' && val.trim() !== '')
 }
 
-// PC 端：第一行 2 个（各占 3 列），第二行及以后每行 3 个（各占 2 列）
 const getPcCardSpanClass = (index, total) => {
   if (total === 5) {
     return index < 2 ? 'md:col-span-3' : 'md:col-span-2'
@@ -227,7 +237,7 @@ const formatDescription = (val = '') => {
   box-sizing: border-box;
 }
 
-:deep(.our-services-pagination-m .swiper-pagination-bullet) {
+:deep(.swiper-pagination-bullet) {
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -238,7 +248,7 @@ const formatDescription = (val = '') => {
   margin: 0 !important;
 }
 
-:deep(.our-services-pagination-m .swiper-pagination-bullet-active) {
+:deep(.swiper-pagination-bullet-active) {
   background-color: #1763F5;
 }
 </style>

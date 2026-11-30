@@ -108,13 +108,13 @@
         </div>
 
           <div class="md:col-span-5 h-full">
-            <ul class="h-full flex flex-col border-t border-b border-[#E9EBF1] divide-y divide-[#E9EBF1]">
+            <ul class="h-full flex flex-col storiesListUl">
                 <li
                 v-for="(story, index) in storiesList"
                 :key="'pc-' + (story.id || index)"
                 @mouseenter="setActiveIndex(index)"
                 @click="setActiveIndex(index)"
-                class="story-item group relative flex-1 flex items-center justify-between py-4 px-5 cursor-pointer transition-all duration-200 select-none"
+                class="story-item group relative flex-1 flex items-center justify-between py-4 px-5 cursor-pointer transition-all duration-200 select-none max-h-[100px]"
                 >
                 <span
                     class="text-[16px] lg:text-[18px] xl:text-[24px] leading-[1.25] transition-all duration-200 break-keep font-bold"
@@ -216,5 +216,11 @@ watch(
 
 :deep(.success-stories-pagination-m .swiper-pagination-bullet-active) {
   background-color: #1763F5;
+}
+.storiesListUl li{
+  border-bottom: 1px solid #E9EBF1;
+}
+.storiesListUl li:first-child{
+  border-top: 1px solid #E9EBF1;
 }
 </style>
