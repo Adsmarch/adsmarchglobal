@@ -111,7 +111,7 @@
               y: 0,
               transition: { duration: 700, type: 'spring', delay: (index % 3) * 120 }
             }"
-            class="award-card group relative bg-white rounded-[20px] p-4 border border-[#E9EBF1] flex flex-col justify-between border-transparent transition-all duration-300 hover:-translate-y-1.05 hover:border-[#CCE0FF] hover:shadow-[2px_3px_6px_0_#6253FC52]"
+            class="award-card group relative bg-white rounded-[20px] p-4 border border-[#E9EBF1] flex flex-col justify-start border-transparent transition-all duration-300 hover:-translate-y-1.05 hover:border-[#CCE0FF] hover:shadow-[2px_3px_6px_0_#6253FC52]"
           >
             <div class="w-full aspect-[1/1] rounded-[8px] overflow-hidden bg-[#F0F5FF] flex items-center justify-center mb-6">
               <img

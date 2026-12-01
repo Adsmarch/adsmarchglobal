@@ -1,8 +1,8 @@
 <template>
   <div>
-    <WhatWeAreDoing />
     <WhoWeAre />
     <ProfessionalStats />
+    <WhatWeAreDoing />
     <AwardsAndHonors />
   </div>
 </template>

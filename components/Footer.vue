@@ -5,13 +5,13 @@
     <div class="max-w-site mx-auto px-[15px] md:px-[32px] lg:px-[64px] relative z-10 w-full">
       
       <div 
-        class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start lg:h-[320px] md:h-[280px] sm:h-[440px] md:mb-12 lg:mb-16"
+        class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start lg:h-[320px] md:h-[280px] sm:h-[440px] md:mb-12 lg:mb-16"
         v-motion
         :initial="{ opacity: 0, y: 30 }"
         :visibleOnce="{ opacity: 1, y: 0, transition: { duration: 600, ease: 'easeOut' } }"
       >
         
-        <div class="md:col-span-5 lg:col-span-6 flex flex-col items-start text-center sm:text-left">
+        <div class="md:col-span-5 lg:col-span-8 flex flex-col items-start text-center sm:text-left">
           <div class="mb-6 mx-auto sm:mx-0">
             <img src="/footer-icon.png" alt="AdsMarch Logo" class="w-[88px] md:w-[103px]" />
           </div>
@@ -33,7 +33,7 @@
           </div>
         </div>
 
-        <div class="md:col-span-7 lg:col-span-6 flex flex-col sm:flex-row justify-between gap-6 lg:gap-8">
+        <div class="md:col-span-6 lg:col-span-4 flex flex-col sm:flex-row sm:justify-start sm:gap-16 justify-between gap-6 lg:gap-8">
           
           <div>
             <div 
@@ -53,15 +53,15 @@
               </span>
             </div>
             <ul class="space-y-4 text-[14px] text-[#627293] mt-6" :class="{ 'hidden sm:block': !openMenus.capabilities }">
-              <li><a href="/services/app-growth-acquisition" class="hover:text-[#1763F5] transition-colors">App Growth & User Acquisition</a></li>
-              <li><a href="/services/ecommerce-management-growth" class="hover:text-[#1763F5] transition-colors">E-Commerce Management & Growth</a></li>
-              <li><a href="/services/creative-strategy-production" class="hover:text-[#1763F5] transition-colors">Creative Strategy & Production</a></li>
-              <li><a href="/services/influencer-creator-marketing" class="hover:text-[#1763F5] transition-colors">Influencer & Creator Marketing</a></li>
-              <li><a href="/services/seo-geo" class="hover:text-[#1763F5] transition-colors">SEO / GEO</a></li>
+              <li><nuxt-link to="/services/app-growth-acquisition" class="hover:text-[#1763F5] transition-colors">App Growth & User Acquisition</nuxt-link></li>
+              <li><nuxt-link to="/services/ecommerce-management-growth" class="hover:text-[#1763F5] transition-colors">E-Commerce Management & Growth</nuxt-link></li>
+              <li><nuxt-link to="/services/creative-strategy-production" class="hover:text-[#1763F5] transition-colors">Creative Strategy & Production</nuxt-link></li>
+              <li><nuxt-link to="/services/influencer-creator-marketing" class="hover:text-[#1763F5] transition-colors">Influencer & Creator Marketing</nuxt-link></li>
+              <li><nuxt-link to="/services/seo-geo" class="hover:text-[#1763F5] transition-colors">SEO / GEO</nuxt-link></li>
             </ul>
           </div>
 
-          <div>
+          <!-- <div>
             <div 
               class="flex items-center justify-between font-bold text-[16px] cursor-pointer sm:cursor-default transition-colors duration-200"
               :class="openMenus.solutions ? 'text-[#1763F5]' : 'text-[#111218]'"
@@ -79,10 +79,10 @@
               </span>
             </div>
             <ul class="space-y-4 text-[14px] text-[#627293] mt-6" :class="{ 'hidden sm:block': !openMenus.solutions }">
-              <li><a href="/services/app-growth-acquisition" class="hover:text-[#1763F5] transition-colors">APP Growth</a></li>
-              <li><a href="/services/ecommerce-management-growth" class="hover:text-[#1763F5] transition-colors">E-Commerce Growth</a></li>
+              <li><nuxt-link to="/services/app-growth-acquisition" class="hover:text-[#1763F5] transition-colors">APP Growth</nuxt-link></li>
+              <li><nuxt-link to="/services/ecommerce-management-growth" class="hover:text-[#1763F5] transition-colors">E-Commerce Growth</nuxt-link></li>
             </ul>
-          </div>
+          </div> -->
 
           <div class="pb-12 sm:text-right">
             <div 
@@ -102,9 +102,9 @@
               </span>
             </div>
             <ul class="space-y-4 text-[14px] text-[#627293] mt-6 text-left" :class="{ 'hidden sm:block': !openMenus.company }">
-              <li><a href="/case" class="hover:text-[#1763F5] transition-colors">Case</a></li>
-              <li><a href="/article" class="hover:text-[#1763F5] transition-colors">Resource</a></li>
-              <li><a href="/about-us" class="hover:text-[#1763F5] transition-colors">About Us</a></li>
+              <li><nuxt-link to="/case" class="hover:text-[#1763F5] transition-colors">Case</nuxt-link></li>
+              <li><nuxt-link to="/article" class="hover:text-[#1763F5] transition-colors">Resource</nuxt-link></li>
+              <li><nuxt-link to="/about-us" class="hover:text-[#1763F5] transition-colors">About Us</nuxt-link></li>
             </ul>
           </div>
 
@@ -120,9 +120,9 @@
       >
         
         <div class="flex flex-wrap items-center justify-center md:justify-start md:gap-6 gap-3 md:text-[14px] text-[#627293] text-[12px]">
-          <span>© AdsMarch, 2026</span>
-          <a href="#" class="hover:text-[#1763F5] transition-colors">Privacy Policy</a>
-          <a href="#" class="hover:text-[#1763F5] transition-colors">Terms Of Use</a>
+          <span>@ AdsMarch Global, {{ currentYear }}</span>
+          <nuxt-link to="/privacy-policy" class="hover:text-[#1763F5] transition-colors">Privacy Policy</nuxt-link>
+          <nuxt-link to="/terms-of-use" class="hover:text-[#1763F5] transition-colors">Terms Of Use</nuxt-link>
         </div>
 
         <div v-if="socialLinks.length > 0" class="flex items-center gap-5 text-[#627293]">
@@ -188,6 +188,7 @@
 import { ref, reactive, onMounted } from 'vue'
 
 const { $pb } = useNuxtApp()
+const currentYear = new Date().getFullYear()
 
 const openMenus = reactive({
   capabilities: false,

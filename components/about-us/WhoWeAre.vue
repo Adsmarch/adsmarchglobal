@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-[#F0F5FF] w-full">
+  <section class="bg-[#FAFCFE] w-full">
     <div class="max-w-[1440px] mx-auto px-[15px] md:px-[32px] xl:px-[64px] py-12 md:py-24 space-y-16 md:space-y-24">
         
         <template v-if="loading">

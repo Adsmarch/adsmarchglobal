@@ -8,7 +8,7 @@
         class="mb-8 md:mb-12"
         >
         <h2 class="text-[28px] sm:text-[36px] md:text-[48px] font-bold text-[#111218]">
-            What We Are <span class="text-[#1763F5]">Doing</span>
+            What <span class="text-[#1763F5]">Drives</span> Us
         </h2>
         </div>
 
