@@ -42,9 +42,14 @@ useSeoMeta({
   title: 'AdsMarch | AI-Powered. Expert-Led. One-Stop Global Growth',
   description: 'AdsMarch is an AI-powered, expert-led global growth partner that combines AI agents, SaaS technology, and experienced growth teams to help businesses analyze, strategize, execute, and continuously optimize their marketing efforts across international markets.',
   
+  ogTitle: 'AdsMarch | AI-Powered. Expert-Led. One-Stop Global Growth',
+  ogDescription: 'AdsMarch is an AI-powered, expert-led global growth partner that combines AI agents, SaaS technology, and experienced growth teams to help businesses analyze, strategize, execute, and continuously optimize their marketing efforts across international markets.',
   ogType: 'website',
   ogImage: ogImageUrl,
   ogSiteName: 'AdsMarch Global',
+  
+  twitterTitle: 'AdsMarch | AI-Powered. Expert-Led. One-Stop Global Growth',
+  twitterDescription: 'AdsMarch is an AI-powered, expert-led global growth partner that combines AI agents, SaaS technology, and experienced growth teams to help businesses analyze, strategize, execute, and continuously optimize their marketing efforts across international markets.',
   twitterCard: 'summary_large_image',
   twitterImage: ogImageUrl
 })
