@@ -2,7 +2,7 @@
   <LegalContent
     :loading="pending"
     :title="pageData?.title || 'Privacy Policy'"
-    :content="pageData?.editor || ''"
+    :content="pageData?.content || ''"
   />
 </template>
 
