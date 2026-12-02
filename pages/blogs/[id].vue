@@ -128,7 +128,7 @@
             :visible="{ opacity: 1, y: 0, transition: { duration: 800, type: 'spring' } }"
             class="mb-6 md:mb-8 text-center text-[28px] font-bold text-[#111218] md:text-[40px]"
           >
-            Results
+            Our Approach
           </h2>
 
           <div
@@ -174,7 +174,7 @@
             :visible="{ opacity: 1, y: 0, transition: { duration: 800, type: 'spring' } }"
             class="mb-6 md:mb-8 text-center text-[28px] font-bold text-[#111218] md:text-[40px]"
           >
-            Project Outcomes
+            Results
           </h2>
 
           <p
