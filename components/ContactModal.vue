@@ -181,7 +181,7 @@
           </div>
 
           <p class="md:text-[14px] text-[12px] text-[#A9B3C6] leading-[1.5] md:!mt-[32px] !mt-[24px]">
-            By Submitting Your Information, You Agree That Wę Will Process Your Information In Accordance With Our <a href="#" class="underline text-[#627293]">Privacy Policy</a> And Use It Solely For This Service Consultation And Subsequent Pricing Follow-Up.
+            By Submitting Your Information, You Agree That Wę Will Process Your Information In Accordance With Our <a href="/privacy-policy" target="_blank" class="underline text-[#627293]">Privacy Policy</a> And Use It Solely For This Service Consultation And Subsequent Pricing Follow-Up.
           </p>
 
           <div class="!mt-[32px] w-full">

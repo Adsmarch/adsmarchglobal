@@ -11,16 +11,6 @@
   </div>
 </template>
 <script setup>
-useSeoMeta({
-  title: 'AdsMarch | AI-Powered. Expert-Led. One-Stop Global Growth',
-  description: 'AdsMarch is an AI-powered, expert-led global growth partner that combines AI agents, SaaS technology, and experienced growth teams to help businesses analyze, strategize, execute, and continuously optimize their marketing efforts across international markets.',
-  ogImage: 'https://adsmarch.com/logo-icon.svg',
-  ogImageWidth: 1200,
-  ogImageHeight: 630,
-  ogImageAlt: 'AdsMarch | AI-Powered. Expert-Led. One-Stop Global Growth'
-})
-
-
 const { $pb } = useNuxtApp()
 const { isOpen, close } = useContactModal()
 
@@ -34,4 +24,28 @@ const handleFormSubmit = async (formData) => {
     alert(`Submission failed: ${error.message || 'Unknown error'}`)
   }
 }
+
+const route = useRoute()
+const requestUrl = 'https://www.adsmarchglobal.com'
+
+const canonicalUrl = computed(() => {
+  const path = route.path.replace(/\/+$/, '') || '/'
+  return `${requestUrl}${path}`
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }]
+})
+
+const ogImageUrl = `${requestUrl}/adsmarch-global.png`
+useSeoMeta({
+  title: 'AdsMarch | AI-Powered. Expert-Led. One-Stop Global Growth',
+  description: 'AdsMarch is an AI-powered, expert-led global growth partner that combines AI agents, SaaS technology, and experienced growth teams to help businesses analyze, strategize, execute, and continuously optimize their marketing efforts across international markets.',
+  
+  ogType: 'website',
+  ogImage: ogImageUrl,
+  ogSiteName: 'AdsMarch Global',
+  twitterCard: 'summary_large_image',
+  twitterImage: ogImageUrl
+})
 </script>

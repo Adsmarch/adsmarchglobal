@@ -63,6 +63,6 @@ import bgM from '@/assets/image/bg_m.png'
 const router = useRouter()
 
 const handleConsultation = () => {
-  router.push('/consultation')
+  router.push('/customization')
 }
 </script>

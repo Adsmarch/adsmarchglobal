@@ -629,7 +629,7 @@
             </div>
 
             <p class="text-[12px] md:text-[14px] text-[#A9B3C6] leading-[1.5] mt-4">
-              By Submitting Your Information, You Agree That We Will Process Your Information In Accordance With Our <a href="#" class="underline text-[#627293]">Privacy Policy</a> And Use It Solely For This Service Consultation And Subsequent Pricing Follow-Up.
+              By Submitting Your Information, You Agree That We Will Process Your Information In Accordance With Our <a href="/privacy-policy" target="_blank" class="underline text-[#627293]">Privacy Policy</a> And Use It Solely For This Service Consultation And Subsequent Pricing Follow-Up.
             </p>
 
             <div class="mt-6 w-full">

@@ -62,6 +62,7 @@
           :visible="{ opacity: 1, scale: 1, transition: { duration: 800, type: 'spring', delay: 500 } }"
         >
           <button 
+            @click="open()"
             class="inline-flex items-center justify-center text-[14px] xl:text-[16px] px-5 lg:px-9 py-2 lg:py-4 rounded-[80px] bg-[linear-gradient(87.86deg,#3D5BF9_4.79%,#6253FC_100%)] hover:bg-[linear-gradient(#0A2C85_100%)] text-white font-bold transition-all transform leading-none min-h-[40px] cursor-pointer mb-8"
           >
             <span>Join The Waitlist</span>
@@ -84,4 +85,5 @@
 </template>
 
 <script setup>
+const { open } = useContactModal()
 </script>
