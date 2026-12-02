@@ -65,7 +65,7 @@
           class="mb-8 md:mb-16"
         >
           <h2 class="mb-6 md:mb-8 text-center text-[28px] font-bold text-[#111218] md:text-[40px]">
-            Project Background
+            Background and Objective
           </h2>
           <div
             class="rich-text-section text-[14px] leading-[1.5] text-[#627293] md:text-[18px]"
@@ -80,7 +80,7 @@
             :visible="{ opacity: 1, y: 0, transition: { duration: 800, type: 'spring' } }"
             class="mb-6 md:mb-8 text-center text-[28px] font-bold text-[#111218] md:text-[40px]"
           >
-            Project Challenges
+            Our Approach
           </h2>
 
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 md:gap-5">
@@ -128,7 +128,7 @@
             :visible="{ opacity: 1, y: 0, transition: { duration: 800, type: 'spring' } }"
             class="mb-6 md:mb-8 text-center text-[28px] font-bold text-[#111218] md:text-[40px]"
           >
-            Project Challenges
+            Results
           </h2>
 
           <div
@@ -309,17 +309,13 @@ const contentImages = computed(() => parsedProjectContent.value.images)
 
 const outcomesData = computed(() => {
   const expandedOutcomes = getExpandedRecords(blog.value, 'project_outcomes')
-  if (!expandedOutcomes.length) {
+  const title = stripTags(blog.value?.project_outcomes_desc || '')
+
+  if (!expandedOutcomes.length && !title) {
     return { title: '', items: [] }
   }
 
-  const firstTitle = String(expandedOutcomes[0]?.title || '').trim()
-  const hasHeadingPrefix =
-    firstTitle && !/^\s*[+-]?\d/.test(stripTags(firstTitle)) && expandedOutcomes.length > 1
-  const title = hasHeadingPrefix ? firstTitle : ''
-  const metricRecords = hasHeadingPrefix ? expandedOutcomes.slice(1) : expandedOutcomes
-
-  const items = metricRecords
+  const items = expandedOutcomes
     .map((rec) => {
       const rawTitle = String(rec?.title || '').trim()
       const rawContent = String(rec?.content ?? '').trim()

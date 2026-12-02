@@ -122,7 +122,7 @@
         <div class="flex flex-wrap items-center justify-center md:justify-start md:gap-6 gap-3 md:text-[14px] text-[#627293] text-[12px]">
           <span class="w-full text-center md:w-auto">@ AdsMarch Global, {{ currentYear }}</span>
           <nuxt-link to="/privacy-policy" class="hover:text-[#1763F5] transition-colors">Privacy Policy</nuxt-link>
-          <nuxt-link to="/terms-of-use" class="hover:text-[#1763F5] transition-colors">Terms Of Use</nuxt-link>
+          <nuxt-link to="/terms-of-use" class="hover:text-[#1763F5] transition-colors">Terms of Use</nuxt-link>
           <nuxt-link to="/cookie" class="hover:text-[#1763F5] transition-colors">Cookie</nuxt-link>
         </div>
 

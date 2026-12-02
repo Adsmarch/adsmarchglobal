@@ -1,7 +1,7 @@
 <template>
   <LegalContent
     :loading="pending"
-    :title="pageData?.title || 'Terms Of Use'"
+    :title="pageData?.title || 'Terms of Use'"
     :content="pageData?.content || ''"
   />
 </template>

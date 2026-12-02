@@ -61,7 +61,7 @@
               </div>
             </div>
 
-            <div v-if="pcTotalPages > 1" class="flex items-center justify-center gap-6 pt-2">
+            <div v-if="pcTotalPages > 1" class="flex items-center justify-center gap-6 pt-12">
               <button 
                 v-if="pcPage > 1"
                 @click="handlePcPageChange(pcPage - 1)"
@@ -115,7 +115,7 @@
               </div>
             </div>
           </div>
-          <div v-if="hasMoreMobile" class="text-center pb-4">
+          <div v-if="hasMoreMobile" class="text-center py-4">
             <button @click="handleLoadMoreMobile" :disabled="loadingMore" class="text-[#6253FC] font-bold text-[14px] py-2 px-4 cursor-pointer flex items-center justify-end gap-1 m-auto">
                 <span>{{ loadingMore ? 'Loading...' : 'Explore More' }}</span>
                 <svg width="8" height="6" viewBox="0 0 8 6" fill="none" class="mt-1">
