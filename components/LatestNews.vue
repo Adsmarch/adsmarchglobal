@@ -80,10 +80,11 @@
                 <div class="w-[33%] rounded-[8px] overflow-hidden bg-[#EDF3FF] shrink-0">
                   <img
                     v-if="item.cover_image"
-                    :src="getFileUrl(item, item.cover_image)"
+                    :src="getFileUrl(item, item.cover_image, '600x0')"
                     :alt="item.title"
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     :loading="index < 2 ? 'eager' : 'lazy'"
+                    decoding="async"
                   />
                 </div>
 
@@ -153,7 +154,9 @@
                 <div class="w-full h-[174px] rounded-[4px] overflow-hidden mb-6 bg-white">
                   <img
                     v-if="item.cover_image"
-                    :src="getFileUrl(item, item.cover_image)"
+                    :src="getFileUrl(item, item.cover_image, '400x0')"
+                    loading="lazy"
+                    decoding="async"
                     :alt="item.title"
                     class="w-full h-full object-cover"
                     :loading="index < 2 ? 'eager' : 'lazy'"
@@ -214,10 +217,23 @@ const loadingMore = ref(false)
 
 const hasMoreMobile = computed(() => mobilePage.value < mobileTotalPages.value)
 
-const getFileUrl = (record, filename) => {
+const getFileUrl = (record, filename, thumb) => {
   if (!record || !filename) return ''
-  return $pb.files.getURL(record, filename)
+  return $pb.files.getURL(record, filename, thumb ? { thumb } : {})
 }
+
+const ARTICLE_FIELDS = [
+  'id',
+  'collectionId',
+  'collectionName',
+  'slug',
+  'title',
+  'shortdesc',
+  'category',
+  'cover_image',
+  'publish_date',
+  'created'
+].join(',')
 
 const escapeFilter = (val) => String(val ?? '').replace(/"/g, '\\"')
 
@@ -260,6 +276,7 @@ const fetchPcPage = async (page = 1, categoryValue = currentCategory.value) => {
   const resultList = await $pb.collection('article').getList(page, pcPerPage, {
     sort: '-created',
     filter: getQueryFilter(categoryValue),
+    fields: ARTICLE_FIELDS,
     requestKey: null
   })
   pcList.value = resultList.items || []
@@ -272,6 +289,7 @@ const fetchMobilePage = async (page = 1, append = false, categoryValue = current
   const resultList = await $pb.collection('article').getList(page, mobilePerPage, {
     sort: '-created',
     filter: getQueryFilter(categoryValue),
+    fields: ARTICLE_FIELDS,
     requestKey: null
   })
   if (append) {

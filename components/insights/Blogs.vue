@@ -40,8 +40,10 @@
                   <div class="w-full h-[218px] rounded-[8px] overflow-hidden mb-6 bg-[#CCE0FF]">
                     <img 
                       v-if="item.cover_image"
-                      :src="getFileUrl(item, item.cover_image)" 
+                      :src="getFileUrl(item, item.cover_image, '400x0')" 
                       :alt="item.title"
+                      loading="lazy"
+                      decoding="async"
                       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
@@ -105,7 +107,7 @@
             >
               <div>
                 <div class="w-full h-[180px] rounded-[8px] overflow-hidden mb-5 bg-[#CCE0FF]">
-                  <img v-if="item.cover_image" :src="getFileUrl(item, item.cover_image)" :alt="item.title" class="w-full h-full object-cover" />
+                  <img v-if="item.cover_image" :src="getFileUrl(item, item.cover_image,'600x0')" :alt="item.title" loading="lazy" decoding="async" class="w-full h-full object-cover" />
                 </div>
                 <h3 class="text-[20px] font-bold text-[#111218] line-clamp-2 mb-3 leading-[125%]">{{ item.title }}</h3>
                 <p class="text-[14px] text-[#627293] leading-[150%] line-clamp-3 mb-6" v-html="item.shortdesc"></p>
@@ -153,10 +155,24 @@ const loadingMore = ref(false)
 
 const hasMoreMobile = computed(() => mobilePage.value < mobileTotalPages.value)
 
-const getFileUrl = (record, filename) => {
+const getFileUrl = (record, filename, thumb) => {
   if (!record || !filename) return ''
-  return $pb.files.getURL(record, filename)
+  return $pb.files.getURL(record, filename, thumb ? { thumb } : {})
 }
+
+const BLOG_FIELDS = [
+  'id',
+  'collectionId',
+  'collectionName',
+  'slug',
+  'title',
+  'shortdesc',
+  'cover_image',
+  'expand.partner_logo.id',
+  'expand.partner_logo.collectionId',
+  'expand.partner_logo.collectionName',
+  'expand.partner_logo.logo'
+].join(',')
 
 const fetchPcBlogs = async (page = 1) => {
   try {
@@ -164,8 +180,9 @@ const fetchPcBlogs = async (page = 1) => {
       sort: '-created',
       expand: 'partner_logo',
       filter: 'status = "published"',
+      fields: BLOG_FIELDS,
+      requestKey: null
     })
-    console.log('PC Blogs result:', resultList) // 调试日志
     pcList.value = resultList.items || []
     pcPage.value = resultList.page || 1
     pcTotalPages.value = resultList.totalPages || 1
@@ -181,8 +198,9 @@ const fetchMobileBlogs = async (page = 1, append = false) => {
       sort: '-created',
       expand: 'partner_logo',
       filter: 'status = "published"',
+      fields: BLOG_FIELDS,
+      requestKey: null
     })
-    console.log('Mobile Blogs result:', resultList) // 调试日志
     if (append) {
       mobileList.value = [...mobileList.value, ...(resultList.items || [])]
     } else {
@@ -227,7 +245,6 @@ const handleCardClick = (item) => {
 
 onMounted(async () => {
   loading.value = true
-  // 分别独立调用，避免一个报错影响另一个
   await fetchPcBlogs(1)
   await fetchMobileBlogs(1, false)
   loading.value = false

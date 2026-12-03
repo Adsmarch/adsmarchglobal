@@ -119,8 +119,9 @@
           </div>
 
           <div class="hidden lg:flex lg:w-[36.6%] flex-col gap-4">
-            <div
+            <nuxt-link
               v-for="(item, index) in planData"
+              :to="item.url"
               :key="'pc-tab-' + (item.id || index)"
               @mouseenter="currentIndex = index"
               class="group flex items-center justify-between p-5 rounded-2xl border transition-all duration-300 cursor-pointer bg-white lg:min-h-[95px]"
@@ -142,7 +143,7 @@
                   {{ item.title }}
                 </span>
               </div>
-            </div>
+            </nuxt-link>
           </div>
 
         </div>

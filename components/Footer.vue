@@ -18,8 +18,8 @@
 
           <div class="text-[14px] md:text-[16px] text-[#627293] space-y-2 leading-[1.5] mx-auto sm:mx-0">
             <p>
-              <a href="mailto:Business@Adsmarch.Com" class="hover:text-[#1763F5] transition-colors">
-                Business@Adsmarch.Com
+              <a href="mailto:business@adsmarchglobal.com" class="hover:text-[#1763F5] transition-colors">
+                business@adsmarchglobal.com
               </a>
             </p>
             <p>

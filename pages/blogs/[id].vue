@@ -50,8 +50,10 @@
             class="w-full overflow-hidden rounded-[12px] bg-[#E1EDFE] md:rounded-[20px]"
           >
             <img
-              :src="getFileUrl(blog, blog.cover_image)"
+              :src="getFileUrl(blog, blog.cover_image, '1920x0')"
               :alt="blog.title"
+              loading="lazy"
+              decoding="async"
               class="max-h-[738px] w-full object-cover"
             />
           </div>
@@ -231,9 +233,9 @@ const router = useRouter()
 
 const DOT_COLORS = ['#1763F5', '#6253FC', '#FD855C', '#31E9FC']
 
-const getFileUrl = (record, filename) => {
+const getFileUrl = (record, filename, thumb) => {
   if (!record || !filename) return ''
-  return $pb.files.getURL(record, filename)
+  return $pb.files.getURL(record, filename, thumb ? { thumb } : {})
 }
 
 const stripTags = (html = '') =>

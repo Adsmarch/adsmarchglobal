@@ -103,9 +103,9 @@
         </section>
 
         <div
-          v-if="article.contents"
+          v-if="articleContentHtml"
           class="article-content min-w-0 text-[#627293] border-b border-[#E9EBF1]"
-          v-html="article.contents"
+          v-html="articleContentHtml"
         />
 
         <section v-if="relatedArticles.length" class="mt-12">
@@ -286,7 +286,9 @@ const { data: detailData, pending } = await useAsyncData(
   () => `article-detail-${route.params.id}`,
   async () => {
     const articleId = route.params.id
-    const currentArticle = await $pb.collection('article').getOne(articleId)
+    const currentArticle = await $pb.collection('article').getOne(articleId, {
+      expand: 'contents'
+    })
 
     if (!currentArticle?.id) {
       return { article: null, related: [] }
@@ -337,6 +339,13 @@ const { data: detailData, pending } = await useAsyncData(
 
 const article = computed(() => detailData.value?.article ?? null)
 const relatedArticles = computed(() => detailData.value?.related ?? [])
+
+const articleContentHtml = computed(() => {
+  const expanded = article.value?.expand?.contents
+  if (!expanded) return ''
+  const rec = Array.isArray(expanded) ? expanded[0] : expanded
+  return rec?.item_content || ''
+})
 
 const hasReport = computed(() => Boolean(article.value?.report))
 
