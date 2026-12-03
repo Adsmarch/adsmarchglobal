@@ -16,6 +16,8 @@
             <source media="(max-width: 768px)" :srcset="jumpBannerMUrl || jumpBannerPcUrl" />
             <img
               :src="jumpBannerPcUrl || jumpBannerMUrl"
+              loading="lazy"
+              decoding="async"
               alt="Background"
               class="w-full h-full object-cover object-center"
             />

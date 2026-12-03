@@ -117,13 +117,25 @@ const fetchPageData = async () => {
       }
 
       if (Array.isArray(record.expand?.success_stories)) {
-        successStoriesList.value = record.expand.success_stories.map((story) => ({
-          ...story,
-          imageUrl:
-            story.image && typeof story.image === 'string'
-              ? $pb.files.getURL(story, story.image)
+        successStoriesList.value = record.expand.success_stories.map((story) => {
+          const imageName =
+            story.image && typeof story.image === 'string' ? story.image : ''
+
+          return {
+            ...story,
+            imageUrl: imageName
+              ? $pb.files.getURL(story, imageName, { thumb: '1200x0' })
+              : '',
+            imageSrcset: imageName
+              ? [400, 1200, 1920]
+                  .map(
+                    (w) =>
+                      `${$pb.files.getURL(story, imageName, { thumb: `${w}x0` })} ${w}w`
+                  )
+                  .join(', ')
               : ''
-        }))
+          }
+        })
       }
 
       if (Array.isArray(record.expand?.partners)) {

@@ -51,9 +51,11 @@
                 v-if="partner.logoUrl"
                 :src="partner.logoUrl"
                 :alt="partner.title || `Partner ${index + 1}`"
+                loading="lazy"
+                decoding="async"
                 class="w-full h-full object-contain object-center transition-all duration-300 ease-in-out"
                 :class="activeIndex === index
-                  ? 'scale-115 grayscale-0'
+                  ? 'scale-105 grayscale-0'
                   : 'grayscale-[25%]'"
               />
             </div>
@@ -77,9 +79,11 @@
                 v-if="partner.logoUrl"
                 :src="partner.logoUrl"
                 :alt="partner.title || `Partner ${index + 1}`"
-                class="w-full h-full object-contain object-center transition-all duration-500 ease-in-out group-hover:scale-120 group-hover:grayscale-0 group-hover:opacity-100"
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-contain object-center transition-all duration-500 ease-in-out group-hover:scale-105 group-hover:grayscale-0 group-hover:opacity-100"
                 :class="activeIndex === index
-                  ? 'scale-120 grayscale-0 opacity-100'
+                  ? 'scale-105 grayscale-0 opacity-100'
                   : 'grayscale-[30%]'"
               />
             </div>

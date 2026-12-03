@@ -41,7 +41,7 @@
           :initial="{ opacity: 0, y: 50 }"
           :visible="{ opacity: 1, y: 0, transition: { duration: 800, type: 'spring', delay: 200 } }"
         >
-          <div class="col-span-8 max-w-[800px] h-[440px] rounded-[24px] overflow-hidden shadow-lg bg-[#0A0E17] relative">
+          <div class="col-span-8 max-w-[800px] h-[440px] rounded-[24px] overflow-hidden shadow-lg bg-[#CCE0FF] relative">
               <img 
                   v-for="(item, index) in brandItems"
                   :key="item.id || index"

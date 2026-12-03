@@ -33,12 +33,16 @@
           <img 
               v-if="bannerRecord?.image"
               :src="getFileUrl(bannerRecord, bannerRecord.image)" 
+              loading="lazy"
+              decoding="async"
               alt="What We Are Doing Banner" 
               class="hidden md:block w-full h-full object-cover object-center select-none"
           />
           <img 
               v-if="bannerRecord?.image_m"
-              :src="getFileUrl(bannerRecord, bannerRecord.image_m)" 
+              :src="getFileUrl(bannerRecord, bannerRecord.image_m)"
+              loading="lazy"
+              decoding="async"
               alt="What We Are Doing Banner Mobile" 
               class="block md:hidden w-full h-full object-cover object-center select-none"
           />

@@ -78,7 +78,7 @@
                   <div class="w-full h-[156px] md:h-[180px] rounded-[8px] overflow-hidden mb-6 bg-[#CCE0FF]">
                     <img 
                       v-if="item.cover_image"
-                      :src="getFileUrl(item, item.cover_image)" 
+                      :src="getFileUrl(item, item.cover_image, '400x0')" 
                       :alt="item.title"
                       loading="lazy"
                       decoding="async"
@@ -122,7 +122,7 @@
               <div class="w-full h-[218px] rounded-[8px] overflow-hidden mb-6 bg-[#CCE0FF]">
                 <img 
                   v-if="item.cover_image"
-                  :src="getFileUrl(item, item.cover_image)" 
+                  :src="getFileUrl(item, item.cover_image, '600x0')" 
                   :alt="item.title"
                   loading="lazy"
                   decoding="async"
@@ -178,9 +178,9 @@ const blogList = ref([])
 const loading = ref(true)
 const activeIndex = ref(0)
 
-const getFileUrl = (record, filename) => {
+const getFileUrl = (record, filename, thumb = '') => {
   if (!record || !filename) return ''
-  return $pb.files.getURL(record, filename)
+  return $pb.files.getURL(record, filename, thumb ? { thumb } : {})
 }
 
 const onSlideChange = (swiper) => {
@@ -194,6 +194,7 @@ const fetchBlogs = async () => {
       filter: 'status = "published"',
       sort: '-created',
       expand: 'partner_logo',
+      fields: 'id,collectionId,collectionName,slug,title,shortdesc,cover_image,expand.partner_logo.*'
     })
     blogList.value = resultList.items
   } catch (error) {

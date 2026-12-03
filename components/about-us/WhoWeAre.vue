@@ -31,6 +31,8 @@
                 v-if="item.image"
                 :src="getFileUrl(item, item.image)" 
                 :alt="item.title || 'Who We Are Image'" 
+                loading="lazy"
+                decoding="async"
                 class="w-full h-full object-cover object-center select-none"
               />
           </div>

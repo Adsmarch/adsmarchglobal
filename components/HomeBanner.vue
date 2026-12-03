@@ -63,15 +63,24 @@
         <div 
           class="w-full sm:w-[80%] lg:w-[50%] xl:w-[45%] relative flex items-center justify-center"
           v-motion
-          :initial="{ opacity: 0, scale: 0.9 }"
-          :visible="{ opacity: 1, scale: 1, transition: { duration: 1000, delay: 200 } }"
+          :initial="{ scale: 0.9, y: 20 }"
+          :visible="{
+            scale: 1,
+            y: 0,
+            transition: {
+              duration: 1000,
+              delay: 200,
+              ease: 'easeOut'
+            }
+          }"
         >
           <div class="relative w-full lg:max-w-xl h-[480px] lg:h-[655px]">
             
             <div 
-              class="absolute top-0 left-0 lg:left-8 lg:top-8 w-[160px] md:w-[256px] p-3 md:p-5 rounded-[20px] bg-[#FFFFFF66] backdrop-blur-md shadow-[2_3_6_rgba(169,136,152)]"
-              :initial="{ y: -20, opacity: 0 }"
-              :visible="{ y: 0, opacity: 1, transition: { delay: 300 } }"
+              class="absolute top-0 left-0 lg:left-8 lg:top-8 w-[160px] md:w-[256px] p-3 md:p-5 rounded-[20px] bg-[#FFFFFF88] backdrop-blur-[6px] shadow-[2_3_6_rgba(169,136,152)]"
+              v-motion
+              :initial="{ y: 20, opacity: 0 }"
+              :visible="{ y: 0, opacity: 1, transition: { delay: 400 } }"
             >
               <div class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center mb-2">
                 <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">

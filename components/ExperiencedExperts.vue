@@ -38,7 +38,10 @@
                 :class="{ 'animate-fade-in': hasAnimated }"
                 :style="{ animationDelay: `${(colIndex * 2 + expIdx) * 40}ms` }"
               >
-                <img :src="$pb.files.getURL(exp, exp.image)" :alt="exp.title" class="w-full h-full object-cover" />
+                <img :src="$pb.files.getURL(exp, exp.image)" :alt="exp.title"
+                 loading="lazy"
+                 decoding="async"
+                class="w-full h-full object-cover" />
               </div>
             </template>
           </div>

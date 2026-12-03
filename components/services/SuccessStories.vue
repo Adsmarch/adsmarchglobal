@@ -65,17 +65,26 @@
                   <img
                     v-if="story.imageUrl"
                     :src="story.imageUrl"
+                    :srcset="story.imageSrcset"
+                    sizes="100vw"
                     :alt="story.title || 'Success Story'"
+                    loading="lazy"
+                    decoding="async"
                     class="w-full h-full object-cover object-center select-none"
                   />
                 </div>
 
-                <h3
-                  class="text-[20px] font-bold leading-[1.25] text-center transition-colors duration-300 break-keep"
-                  :class="activeIndex === index ? 'text-[#1763F5]' : 'text-[#111218]'"
-                >
-                  {{ story.title }}
-                </h3>
+                <div class="text-center cursor-pointer" @click="goToStory(story)">
+                  <h3
+                    class="text-[20px] font-bold leading-[1.25] transition-colors duration-300 break-keep"
+                    :class="activeIndex === index ? 'text-[#1763F5]' : 'text-[#111218]'"
+                  >
+                    {{ story.title }}
+                  </h3>
+                  <p v-if="story.desc" class="mt-2 text-[14px] text-[#627293] leading-[1.6]">
+                    {{ story.desc }}
+                  </p>
+                </div>
               </div>
             </SwiperSlide>
           </Swiper>
@@ -95,7 +104,11 @@
             v-if="currentStory?.imageUrl"
             :key="currentStory.id || activeIndex"
             :src="currentStory.imageUrl"
+            :srcset="currentStory.imageSrcset"
+            sizes="(min-width: 768px) 58vw, 100vw"
             :alt="currentStory.title || 'Success Story'"
+            loading="lazy"
+            decoding="async"
             class="w-full h-full object-cover object-center select-none"
             />
             <div
@@ -107,26 +120,32 @@
         </div>
         </div>
 
-          <div class="md:col-span-5 h-full">
-            <ul class="h-full flex flex-col storiesListUl">
-                <li
-                v-for="(story, index) in storiesList"
-                :key="'pc-' + (story.id || index)"
-                @mouseenter="setActiveIndex(index)"
-                @click="setActiveIndex(index)"
-                class="story-item group relative flex-1 flex items-center justify-between py-4 px-5 cursor-pointer transition-all duration-200 select-none max-h-[100px]"
-                >
-                <span
-                    class="text-[16px] lg:text-[18px] xl:text-[24px] leading-[1.25] transition-all duration-200 break-keep font-bold"
-                    :class="activeIndex === index
-                    ? 'text-[#1763F5]'
-                    : 'text-[#1E2430] group-hover:text-[#1763F5] group-hover:translate-x-1'"
-                >
-                    {{ story.title }}
-                </span>
-                </li>
-            </ul>
+          <div class="md:col-span-5 flex flex-col divide-y divide-[#A9B3C6] h-full justify-start border-t border-[#A9B3C6] storiesList">
+            <div
+              v-for="(story, index) in storiesList"
+              :key="'pc-' + (story.id || index)"
+              @mouseenter="setActiveIndex(index)"
+              @click="goToStory(story)"
+              class="py-6 cursor-pointer group transition-all duration-300"
+            >
+              <h3
+                class="text-[20px] md:text-[24px] font-bold leading-[1.25] transition-colors duration-200 break-keep"
+                :class="activeIndex === index ? 'text-[#1763F5]' : 'text-[#111218] group-hover:text-[#1763F5]'"
+              >
+                {{ story.title }}
+              </h3>
+              <div v-if="story.desc !== ''"
+                class="grid transition-all duration-300 ease-in-out"
+                :class="activeIndex === index ? 'grid-rows-[1fr] opacity-100 mt-3' : 'grid-rows-[0fr] opacity-0 mt-0'"
+              >
+                <div class="overflow-hidden">
+                  <p v-if="story.desc" class="text-[14px] md:text-[16px] text-[#627293] leading-[1.5]">
+                    {{ story.desc }}
+                  </p>
+                </div>
+              </div>
             </div>
+          </div>
         </div>
       </template>
     </div>
@@ -167,8 +186,21 @@ const setActiveIndex = (index) => {
   }
 }
 
+const goToStory = (story) => {
+  const url = story?.url
+  if (!url) return
+  navigateTo(url)
+}
+
+const isMobileView = () =>
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+
 const onSwiper = (swiper) => {
   swiperRef.value = swiper
+  if (!isMobileView()) {
+    swiper?.autoplay?.stop()
+    return
+  }
   activeIndex.value = swiper.realIndex ?? 0
   if (swiper?.autoplay && !swiper.autoplay.running) {
     swiper.autoplay.start()
@@ -176,6 +208,7 @@ const onSwiper = (swiper) => {
 }
 
 const onSlideChange = (swiper) => {
+  if (!isMobileView()) return
   activeIndex.value = swiper.realIndex ?? swiper.activeIndex ?? 0
 }
 
@@ -217,10 +250,7 @@ watch(
 :deep(.success-stories-pagination-m .swiper-pagination-bullet-active) {
   background-color: #1763F5;
 }
-.storiesListUl li{
-  border-bottom: 1px solid #E9EBF1;
-}
-.storiesListUl li:first-child{
-  border-top: 1px solid #E9EBF1;
+.storiesList>div:last-child{
+  border-bottom: 1px solid #A9B3C6;
 }
 </style>

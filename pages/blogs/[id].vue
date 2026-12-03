@@ -47,20 +47,20 @@
             v-motion
             :initial="{ opacity: 0, y: 50 }"
             :visible="{ opacity: 1, y: 0, transition: { duration: 800, type: 'spring', delay: 150 } }"
-            class="w-full overflow-hidden rounded-[12px] bg-[#E1EDFE] md:rounded-[20px]"
+            class="w-full aspect-[16/9] overflow-hidden rounded-[12px] bg-[#E1EDFE] md:rounded-[20px]"
           >
             <img
               :src="getFileUrl(blog, blog.cover_image, '1920x0')"
               :alt="blog.title"
               loading="lazy"
               decoding="async"
-              class="max-h-[738px] w-full object-cover"
+              class=" w-full object-cover"
             />
           </div>
         </header>
 
         <section
-          v-if="blog.project_background"
+          v-if="bgContentHtml || bgImageFile"
           v-motion
           :initial="{ opacity: 0, y: 50 }"
           :visible="{ opacity: 1, y: 0, transition: { duration: 800, type: 'spring' } }"
@@ -69,9 +69,47 @@
           <h2 class="mb-6 md:mb-8 text-center text-[28px] font-bold text-[#111218] md:text-[40px]">
             Background and Objective
           </h2>
+
           <div
+            v-if="bgImageFile"
+            class="flex flex-col gap-6 md:grid md:grid-cols-12 md:gap-12 lg:gap-16 items-center"
+          >
+            <div class="md:col-span-6 w-full">
+              <div
+                class="w-full aspect-[16/9] lg:aspect-cover rounded-[12px] md:rounded-[20px] overflow-hidden bg-[#EDF3FF]"
+              >
+                <img
+                  :src="getFileUrl(bgImageFile.record, bgImageFile.filename, '600x0')"
+                  :srcset="
+                    [400, 600, 1200]
+                      .map(
+                        (w) =>
+                          `${getFileUrl(bgImageFile.record, bgImageFile.filename, `${w}x0`)} ${w}w`
+                      )
+                      .join(', ')
+                  "
+                  sizes="(min-width: 768px) 48vw, 100vw"
+                  :alt="blog.title + ' - background'"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+
+            <div class="md:col-span-6">
+              <div
+                v-if="bgContentHtml"
+                class="rich-text-section text-[14px] leading-[1.5] text-[#627293] md:text-[18px]"
+                v-html="bgContentHtml"
+              />
+            </div>
+          </div>
+
+          <div
+            v-else
             class="rich-text-section text-[14px] leading-[1.5] text-[#627293] md:text-[18px]"
-            v-html="blog.project_background"
+            v-html="bgContentHtml"
           />
         </section>
 
@@ -82,7 +120,7 @@
             :visible="{ opacity: 1, y: 0, transition: { duration: 800, type: 'spring' } }"
             class="mb-6 md:mb-8 text-center text-[28px] font-bold text-[#111218] md:text-[40px]"
           >
-            Our Approach
+            Project Challenges
           </h2>
 
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 md:gap-5">
@@ -256,7 +294,7 @@ const { data: blog, pending } = await useAsyncData(
     const param = String(route.params.id || '').trim()
     if (!param) return null
 
-    const expandFields = 'partner_logo,project_challenges,project_outcomes'
+    const expandFields = 'partner_logo,project_challenges,project_outcomes,project_background'
 
     try {
       return await $pb.collection('blogs').getOne(param, {
@@ -279,6 +317,27 @@ const getExpandedRecords = (record, fieldName) => {
   if (!expanded) return []
   return Array.isArray(expanded) ? expanded : [expanded]
 }
+
+// project_background 是单关系 → project_background_module
+const bgModule = computed(() => {
+  const bg = blog.value?.expand?.project_background
+  if (!bg) return null
+  return Array.isArray(bg) ? bg[0] || null : bg
+})
+
+const bgContentHtml = computed(() => {
+  const c = String(bgModule.value?.content || '').trim()
+  if (c) return c
+  return String(blog.value?.project_background || '').trim()
+})
+
+const bgImageFile = computed(() => {
+  const img = bgModule.value?.image
+  if (img) return { record: bgModule.value, filename: img }
+  const cover = blog.value?.cover_image
+  if (cover) return { record: blog.value, filename: cover }
+  return null
+})
 
 const challengeCards = computed(() => {
   const expandedChallenges = getExpandedRecords(blog.value, 'project_challenges')

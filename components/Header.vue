@@ -242,6 +242,7 @@ const navList = [
   //     { title: 'E-commerce Growth',svg:ecommerceSvg,  path: '/services/ecommerce' }
   //   ]
   // },
+  { title: 'Home', path: '/' },
   { title: 'Capabilities',
     children: [
       { title: 'App Growth & User Acquisition',svg:appSvg, path: '/services/app-growth-acquisition' },
