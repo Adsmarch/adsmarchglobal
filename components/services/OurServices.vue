@@ -218,6 +218,10 @@ const getServicePoints = (item) => {
 }
 
 const getPcCardSpanClass = (index, total) => {
+  if (total === 7) {
+    if (index < 2) return 'md:col-span-3'
+    return index < 5 ? 'md:col-span-2' : 'md:col-span-3'
+  }
   if (total === 5) {
     return index < 2 ? 'md:col-span-3' : 'md:col-span-2'
   }
