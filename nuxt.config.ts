@@ -10,7 +10,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       link: [
-        { rel: 'icon', type: 'image/png', href: '/AdsMarchGlobal.png' }
+        { rel: 'icon', type: 'image/png', href: '/head-icon.png' }
       ]
     }
   }
