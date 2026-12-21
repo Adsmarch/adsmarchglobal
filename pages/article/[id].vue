@@ -7,8 +7,9 @@
         class="mb-6 inline-flex cursor-pointer items-center gap-2 text-[20px] text-[#A9B3C6] font-bold"
       >
         <svg width="6" height="12" viewBox="0 0 6 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0.00792897 6.0069L3.45614 12L6 12L2.54781 6L6 -2.62268e-07L3.45614 -1.51073e-07L0.00792897 5.9931L0 5.9931L0.00395105 6L0 6.0069L0.00792897 6.0069Z" fill="#A9B3C6"/>
-        </svg>Back
+          <path d="M0.00792897 6.0069L3.45614 12L6 12L2.54781 6L6 -2.62268e-07L3.45614 -1.51073e-07L0.00792897 5.9931L0 5.9931L0.00395105 6L0 6.0069L0.00792897 6.0069Z" fill="#A9B3C6" />
+        </svg>
+        Back
       </button>
 
       <div v-if="pending" class="animate-pulse">
@@ -33,9 +34,9 @@
           <div
             v-for="n in 2"
             :key="'related-sk-' + n"
-            class="mb-4 flex gap-4 rounded-2xl border border-[#E9EBF1] bg-white p-4"
+            class="mb-5 flex flex-col md:flex-row gap-4 rounded-2xl border border-[#E9EBF1] bg-white p-4"
           >
-            <div class="h-28 w-44 shrink-0 rounded-xl bg-[#E1EDFE]/60 md:w-56"></div>
+            <div class="h-[174px] w-full shrink-0 rounded-xl bg-[#E1EDFE]/60 md:h-28 md:w-56"></div>
             <div class="flex-1 py-1">
               <div class="mb-2 h-3 w-14 rounded bg-[#E1EDFE]/70"></div>
               <div class="mb-2 h-5 w-4/5 rounded bg-[#E1EDFE]/70"></div>
@@ -53,10 +54,7 @@
           </h1>
 
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[16px] md:text-[18px]">
-            <span
-              v-if="article.category"
-              class="text-[#6253FC] w-full md:w-auto"
-            >
+            <span v-if="article.category" class="text-[#6253FC] w-full md:w-auto">
               {{ formatCategoryLabel(article.category) }}
             </span>
             <span v-if="article.category && article.author" class="text-[#627293] hidden md:inline-block">|</span>
@@ -111,24 +109,24 @@
         <section v-if="relatedArticles.length" class="mt-12">
           <h2 class="mb-8 md:mb-12 text-[28px] md:text-[40px] font-bold text-[#111218]">Related More</h2>
 
-          <div class="space-y-8 md:space-y-5 hidden md:block">
-            <article
-              v-for="item in relatedArticles"
-              :key="item.id"
-              class="bg-white rounded-[20px] p-5 border border-[#E9EBF1] hover:border-[#6253FC] hover:bg-[#EDF3FF] hover:shadow-[2px_3px_6px_0px_#6253FC52] transition-all duration-300 flex items-center gap-4 md:gap-[60px] group cursor-pointer"
-              @click="openRelatedArticle(item)"
+          <div class="space-y-5">
+            <NuxtLink
+              v-for="(item, index) in relatedArticles"
+              :key="item.id || index"
+              :to="getRelatedArticlePath(item)"
+              class="bg-white rounded-[16px] md:rounded-[20px] p-4 md:p-5 border border-[#E9EBF1] hover:border-[#6253FC] hover:bg-[#EDF3FF] hover:shadow-[2px_3px_6px_0px_#6253FC52] transition-all duration-300 flex flex-col md:flex-row md:items-center gap-4 md:gap-[60px] group cursor-pointer block"
             >
-              <div class="w-[33%] rounded-[8px] overflow-hidden bg-[#EDF3FF] shrink-0">
-                <img
-                  v-if="item.cover_image"
-                  :src="getFileUrl(item, item.cover_image)"
+              <div class="related-cover w-full h-[174px] md:w-[33%] md:h-auto md:aspect-[16/10] rounded-[8px] overflow-hidden bg-[#EDF3FF] shrink-0">
+                <BoosterPicture
+                  v-if="item.cover_image && item._coverSources?.length"
+                  :sources="item._coverSources"
                   :alt="item.title || 'Related article cover'"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
+                  :title="item.title || 'Related article cover'"
+                  class="block w-full h-full"
                 />
               </div>
 
-              <div class="flex-1 flex flex-col justify-between py-2 pr-4">
+              <div class="flex-1 flex flex-col justify-between py-1 md:py-2 md:pr-4 min-w-0">
                 <div>
                   <span class="text-[14px] md:text-[20px] font-bold text-[#1763F5] group-hover:text-[#6253FC] capitalize block mb-3 md:mb-6">
                     {{ formatCategoryLabel(item.category) }}
@@ -138,7 +136,7 @@
                   </h3>
                 </div>
 
-                <p class="text-[14px] md:text-[16px] text-[#627293] leading-[1.5] line-clamp-2 mb-3 md:mb-6">
+                <p class="text-[14px] md:text-[16px] text-[#627293] leading-[1.5] line-clamp-3 md:line-clamp-2 mb-3 md:mb-6">
                   {{ item.plainShortdesc }}
                 </p>
 
@@ -146,42 +144,7 @@
                   {{ formatLongDate(item.publish_date) }}
                 </time>
               </div>
-            </article>
-          </div>
-
-          <div class="block md:hidden">
-            <div class="grid grid-cols-1 gap-5 mb-10">
-              <NuxtLink
-                v-for="(item, index) in relatedArticles"
-                :key="'m-' + (item.id || index)"
-                :to="getRelatedArticlePath(item)"
-                class="w-full bg-white rounded-[16px] p-4 border border-[#E9EBF1] active:border-[#6253FC] transition-colors flex flex-col justify-between block"
-              >
-                <div>
-                  <div class="w-full h-[174px] rounded-[4px] overflow-hidden mb-6 bg-[#EDF3FF]">
-                    <img
-                      v-if="item.cover_image"
-                      :src="getFileUrl(item, item.cover_image)"
-                      :alt="item.title || 'Related article cover'"
-                      class="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  </div>
-                  <span class="text-[14px] font-bold text-[#1763F5] capitalize block mb-3">
-                    {{ formatCategoryLabel(item.category) }}
-                  </span>
-                  <h3 class="text-[20px] font-bold text-[#111218] line-clamp-2 mb-2 leading-[1.25]">
-                    {{ item.title }}
-                  </h3>
-                  <p class="text-[14px] text-[#627293] leading-[1.5] line-clamp-3 mb-3">
-                    {{ item.plainShortdesc }}
-                  </p>
-                </div>
-                <time v-if="item.publish_date" class="text-[12px] text-[#A9B3C6]">
-                  {{ formatLongDate(item.publish_date) }}
-                </time>
-              </NuxtLink>
-            </div>
+            </NuxtLink>
           </div>
         </section>
       </article>
@@ -195,6 +158,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import BoosterPicture from '#booster/components/BoosterPicture.vue'
 
 const { $pb } = useNuxtApp()
 const route = useRoute()
@@ -259,11 +223,28 @@ const getRelatedArticlePath = (item) => {
   return `${parentPath}/${item.id}`
 }
 
-const openRelatedArticle = (item) => {
-  router.push(getRelatedArticlePath(item))
-}
-
 const escapeFilterValue = (val) => String(val ?? '').replace(/"/g, '\\"')
+
+const buildRelatedCoverSources = (item) => {
+  if (!item?.cover_image) return []
+
+  const url = getFileUrl(item, item.cover_image, { thumb: '600x0' })
+
+  return [
+    {
+      src: url,
+      width: 800,
+      height: 500,
+      sizes: {
+        sm: '100vw',
+        md: '30vw',
+        lg: '30vw',
+        xl: '400px'
+      },
+      modifiers: { fit: 'cover' }
+    }
+  ]
+}
 
 const buildExcludeCurrentFilter = (currentArticleId, routeParamId) => {
   const ids = [...new Set([currentArticleId, routeParamId].filter(Boolean))]
@@ -276,9 +257,11 @@ const fetchRelatedByFilter = async (baseFilter, perPage = 2) => {
     sort: '-publish_date',
     filter: baseFilter
   })
+
   return (res.items || []).map((item) => ({
     ...item,
-    plainShortdesc: stripHtmlFast(item.shortdesc)
+    plainShortdesc: stripHtmlFast(item.shortdesc),
+    _coverSources: buildRelatedCoverSources(item)
   }))
 }
 
@@ -286,9 +269,16 @@ const { data: detailData, pending } = await useAsyncData(
   () => `article-detail-${route.params.id}`,
   async () => {
     const articleId = route.params.id
-    const currentArticle = await $pb.collection('article').getOne(articleId, {
-      expand: 'contents'
-    })
+
+    let currentArticle = null
+    try {
+      currentArticle = await $pb.collection('article').getOne(articleId, {
+        expand: 'contents'
+      })
+    } catch (error) {
+      console.error('Failed to fetch article:', error)
+      return { article: null, related: [] }
+    }
 
     if (!currentArticle?.id) {
       return { article: null, related: [] }
@@ -297,13 +287,21 @@ const { data: detailData, pending } = await useAsyncData(
     const excludeCurrentClause = buildExcludeCurrentFilter(currentArticle.id, articleId)
     const basePublishedClause = 'select = "published"'
 
+    const rawCategory = currentArticle.category
+    const primaryCategory = Array.isArray(rawCategory) ? rawCategory[0] : rawCategory
+
     let related = []
-    if (currentArticle.category) {
-      const safeCat = escapeFilterValue(currentArticle.category)
+
+    if (primaryCategory) {
+      const safeCat = escapeFilterValue(primaryCategory)
+      const categoryClause = Array.isArray(rawCategory)
+        ? `category ?= "${safeCat}"`
+        : `category = "${safeCat}"`
+
       const sameCategoryFilter = [
         basePublishedClause,
         excludeCurrentClause,
-        `category = "${safeCat}"`
+        categoryClause
       ]
         .filter(Boolean)
         .join(' && ')
@@ -315,6 +313,7 @@ const { data: detailData, pending } = await useAsyncData(
       const extraExcludeIds = related
         .map((r) => `id != "${escapeFilterValue(r.id)}"`)
         .join(' && ')
+
       const fallbackFilter = [
         basePublishedClause,
         excludeCurrentClause,
@@ -340,11 +339,21 @@ const { data: detailData, pending } = await useAsyncData(
 const article = computed(() => detailData.value?.article ?? null)
 const relatedArticles = computed(() => detailData.value?.related ?? [])
 
+const optimizeArticleHtml = (html) => {
+  if (!html) return ''
+  return String(html).replace(/<img\b([^>]*)>/gi, (match, attrs) => {
+    let next = attrs
+    if (!/\bloading\s*=/i.test(next)) next += ' loading="lazy"'
+    if (!/\bdecoding\s*=/i.test(next)) next += ' decoding="async"'
+    return `<img${next}>`
+  })
+}
+
 const articleContentHtml = computed(() => {
   const expanded = article.value?.expand?.contents
   if (!expanded) return ''
   const rec = Array.isArray(expanded) ? expanded[0] : expanded
-  return rec?.item_content || ''
+  return optimizeArticleHtml(rec?.item_content || '')
 })
 
 const hasReport = computed(() => Boolean(article.value?.report))
@@ -382,9 +391,35 @@ const overviewItems = computed(() => {
   const plain = stripHtmlFast(content)
   return plain ? [plain] : []
 })
+
+useSeoMeta({
+  title: () => (article.value?.title ? `${article.value.title} - AdsMarch` : 'Article - AdsMarch'),
+  description: () => stripHtmlFast(article.value?.shortdesc || article.value?.overview || '').slice(0, 160),
+  ogTitle: () => article.value?.title || 'Article',
+  ogDescription: () => stripHtmlFast(article.value?.shortdesc || '').slice(0, 160),
+  ogImage: () => (article.value?.cover_image ? getFileUrl(article.value, article.value.cover_image) : '')
+})
 </script>
 
 <style scoped>
+.related-cover :deep(picture) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.related-cover :deep(picture img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.5s ease;
+}
+
+.group:hover .related-cover :deep(picture img) {
+  transform: scale(1.05);
+}
+
 .article-content {
   font-size: 18px;
   line-height: 150%;
@@ -448,6 +483,7 @@ const overviewItems = computed(() => {
   .article-content {
     font-size: 14px;
   }
+
   .article-content :deep(h1),
   .article-content :deep(h2),
   .article-content :deep(h3) {

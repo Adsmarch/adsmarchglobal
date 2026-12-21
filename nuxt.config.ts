@@ -4,9 +4,22 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: [
     '@nuxtjs/tailwindcss',
-    '@vueuse/motion/nuxt'
+    '@vueuse/motion/nuxt',
+    'nuxt-booster'
   ],
   css: ['~/assets/css/main.css'],
+  image: {
+    dir: 'assets',
+    domains: [
+      'https://apis.adsmarchglobal.com', 
+    ]
+  },
+  booster: {
+    lazyOffset: {
+      component: '0%',
+      asset: '300px'
+    }
+  },
   app: {
     head: {
       link: [

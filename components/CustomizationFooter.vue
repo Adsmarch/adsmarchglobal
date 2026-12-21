@@ -7,16 +7,12 @@
       class="relative w-full rounded-[12px] md:rounded-[20px] overflow-hidden bg-[#1D3B68] text-white text-center px-4 py-16 md:px-16 flex flex-col items-center justify-center shadow-[2px_3px_6px_#A9B3C652]"
     >
     
-      <img 
-        src="~/assets/image/cart_banner.png" 
-        alt="Global Growth Banner" 
-        class="hidden md:block absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
-      />
-      
-      <img 
-        src="~/assets/image/cart_banner_m.png" 
-        alt="Global Growth Banner Mobile" 
-        class="block md:hidden absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
+      <BoosterPicture
+        :sources="cartBannerSources"
+        alt="Global Growth Banner"
+        title="Global Growth Banner"
+        critical
+        class="!absolute inset-0 block !w-full !h-full pointer-events-none select-none"
       />
 
       <div class="relative z-10 flex flex-col items-center max-w-[1184px] mx-auto">
@@ -85,5 +81,52 @@
 </template>
 
 <script setup>
+import BoosterPicture from '#booster/components/BoosterPicture.vue'
 const { open } = useContactModal()
+
+const cartBannerSources = [
+  {
+    src: '/image/cart_banner.png',
+    width: 1920,
+    height: 1200,
+    media: '(min-width: 768px)',
+    sizes: {
+      xs: '100vw',
+      sm: '100vw',
+      md: '100vw',
+      lg: '100vw',
+      xl: '100vw',
+      xxl: '100vw'
+    },
+    modifiers: { fit: 'cover' }
+  },
+  {
+    src: '/image/cart_banner_m.png',
+    width: 375,
+    height: 518,
+    media: '(max-width: 767px)',
+    sizes: {
+      xs: '100vw',
+      sm: '100vw',
+      md: '100vw',
+      lg: '100vw',
+      xl: '100vw',
+      xxl: '100vw'
+    }
+  }
+]
 </script>
+<style scoped>
+:deep(picture) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:deep(picture img) {
+  width: 100%;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: center;
+}
+</style>

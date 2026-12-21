@@ -1,8 +1,7 @@
 <template>
   <section ref="sectionRef" class="w-full bg-[#F0F5FF] py-16 md:py-24 overflow-hidden relative">
     <div class="max-w-site mx-auto px-[15px] md:px-[32px] lg:px-[64px] relative w-full h-full">
-      
-      <div 
+      <div
         class="max-w-[780px] mb-8 md:mb-10 lg:mb-12 xl:absolute xl:top-0 xl:left-[64px] z-20 xl:mb-0"
         v-motion
         :initial="{ opacity: 0, y: 30 }"
@@ -16,7 +15,7 @@
           AdsMarch's Advertising Experts Bring Over A Decade Of Experience In Digital Advertising. Our Core Experts Come From Fortune Global 500 Companies And Leading Brands, With Deep Expertise In Global Advertising Platforms, Extensive Hands-On Experience In Campaign Management, And Strong Capabilities In Precision Campaign Optimization.
         </p>
 
-        <button 
+        <button
           @click="handleMeetTeam"
           class="inline-block px-6 py-[15px] rounded-[80px] border border-[#1763F5] text-[#1763F5] font-bold text-[14px] md:text-[16px] hover:bg-[#CCE0FF] transition-colors duration-300 select-none leading-[100%]"
         >
@@ -24,87 +23,44 @@
         </button>
       </div>
 
-      <div class="hidden xl:flex items-start justify-between w-full pt-2">
-        <template v-for="(col, colIndex) in pcColumns" :key="'pc-col-' + colIndex">
-          <div class="flex flex-col gap-3" :style="{ paddingTop: col.pt }">
+      <div
+        class="flex items-start justify-between w-full"
+        :class="activeLayout.wrapperClass"
+      >
+        <template
+          v-for="(col, colIndex) in activeLayout.columns"
+          :key="`col-${breakpoint}-${colIndex}`"
+        >
+          <div
+            class="flex flex-col"
+            :class="activeLayout.colClass"
+            :style="{ paddingTop: col.pt }"
+          >
             <template v-if="loading">
-              <div v-for="n in col.count" :key="'pc-sk-' + colIndex + '-' + n" class="expert-card skeleton-loader"></div>
+              <div
+                v-for="n in col.count"
+                :key="`sk-${breakpoint}-${colIndex}-${n}`"
+                class="expert-card skeleton-loader"
+                :class="activeLayout.cardClass"
+              />
             </template>
+
             <template v-else>
-              <div 
-                v-for="(exp, expIdx) in getCols(col.start, col.count)" 
-                :key="exp.id" 
+              <div
+                v-for="(exp, expIdx) in getCols(col.start, col.count)"
+                :key="`${breakpoint}-${exp.id}`"
                 class="expert-card"
-                :class="{ 'animate-fade-in': hasAnimated }"
-                :style="{ animationDelay: `${(colIndex * 2 + expIdx) * 40}ms` }"
+                :class="[activeLayout.cardClass, { 'animate-fade-in': hasAnimated }]"
+                :style="{ animationDelay: `${(colIndex * 2 + expIdx) * activeLayout.delayStep}ms` }"
               >
-                <img :src="$pb.files.getURL(exp, exp.image)" :alt="exp.title"
-                 loading="lazy"
-                 decoding="async"
-                class="w-full h-full object-cover" />
-              </div>
-            </template>
-          </div>
-        </template>
-      </div>
-
-      <div class="hidden lg:flex xl:hidden items-start justify-between w-full mb-12">
-        <template v-for="(col, colIndex) in lgColumns" :key="'lg-col-' + colIndex">
-          <div class="flex flex-col gap-3.5" :style="{ paddingTop: col.pt }">
-            <template v-if="loading">
-              <div v-for="n in col.count" :key="'lg-sk-' + colIndex + '-' + n" class="expert-card-lg skeleton-loader"></div>
-            </template>
-            <template v-else>
-              <div 
-                v-for="(exp, expIdx) in getCols(col.start, col.count)" 
-                :key="'lg-' + exp.id" 
-                class="expert-card-lg"
-                :class="{ 'animate-fade-in': hasAnimated }"
-                :style="{ animationDelay: `${(colIndex * 2 + expIdx) * 40}ms` }"
-              >
-                <img :src="$pb.files.getURL(exp, exp.image)" :alt="exp.title" class="w-full h-full object-cover" />
-              </div>
-            </template>
-          </div>
-        </template>
-      </div>
-
-      <div class="hidden md:flex lg:hidden items-start justify-between w-full mb-12">
-        <template v-for="(col, colIndex) in mdColumns" :key="'md-col-' + colIndex">
-          <div class="flex flex-col gap-3.5" :style="{ paddingTop: col.pt }">
-            <template v-if="loading">
-              <div v-for="n in col.count" :key="'md-sk-' + colIndex + '-' + n" class="expert-card-md skeleton-loader"></div>
-            </template>
-            <template v-else>
-              <div 
-                v-for="(exp, expIdx) in getCols(col.start, col.count)" 
-                :key="'md-' + exp.id" 
-                class="expert-card-md"
-                :class="{ 'animate-fade-in': hasAnimated }"
-                :style="{ animationDelay: `${(colIndex * 2 + expIdx) * 40}ms` }"
-              >
-                <img :src="$pb.files.getURL(exp, exp.image)" :alt="exp.title" class="w-full h-full object-cover" />
-              </div>
-            </template>
-          </div>
-        </template>
-      </div>
-
-      <div class="flex md:hidden items-start justify-between w-full pt-4 mb-12 px-1">
-        <template v-for="(col, colIndex) in mColumns" :key="'m-col-' + colIndex">
-          <div class="flex flex-col gap-3" :style="{ paddingTop: col.pt }">
-            <template v-if="loading">
-              <div v-for="n in col.count" :key="'m-sk-' + colIndex + '-' + n" class="expert-card-m skeleton-loader"></div>
-            </template>
-            <template v-else>
-              <div 
-                v-for="(exp, expIdx) in getCols(col.start, col.count)" 
-                :key="'m-' + exp.id" 
-                class="expert-card-m"
-                :class="{ 'animate-fade-in': hasAnimated }"
-                :style="{ animationDelay: `${(colIndex * 2 + expIdx) * 30}ms` }"
-              >
-                <img :src="$pb.files.getURL(exp, exp.image)" :alt="exp.title" class="w-full h-full object-cover" />
+                <BoosterPicture
+                  v-if="exp._sources?.length"
+                  :sources="exp._sources"
+                  :formats="['webp', 'avif', 'jpg|jpeg|png']"
+                  :alt="exp.title || 'Expert'"
+                  :title="exp.title || 'Expert'"
+                  class="block w-full h-full pointer-events-none"
+                />
               </div>
             </template>
           </div>
@@ -130,13 +86,13 @@
           </div>
         </div>
       </div>
-
     </div>
   </section>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import BoosterPicture from '#booster/components/BoosterPicture.vue'
 
 const { $pb } = useNuxtApp()
 const router = useRouter()
@@ -145,7 +101,7 @@ const expertList = ref([])
 const loading = ref(true)
 
 const sectionRef = ref(null)
-const hasAnimated = ref(false) 
+const hasAnimated = ref(false)
 const displayExpCount = ref(0)
 const displayBrandsCount = ref(0)
 
@@ -186,13 +142,83 @@ const mColumns = [
   { start: 15, count: 6, pt: '0' },
 ]
 
+const LAYOUTS = {
+  xl: {
+    columns: pcColumns,
+    wrapperClass: 'pt-2',
+    colClass: 'gap-3',
+    cardClass: 'w-[128px] h-[128px] rounded-[12px] shadow-[2px_2px_12px_0px_#9BC2FF]',
+    delayStep: 40,
+  },
+  lg: {
+    columns: lgColumns,
+    wrapperClass: 'mb-12',
+    colClass: 'gap-3.5',
+    cardClass: 'w-[96px] h-[96px] rounded-[10px] shadow-[2px_2px_10px_0px_#9BC2FF]',
+    delayStep: 40,
+  },
+  md: {
+    columns: mdColumns,
+    wrapperClass: 'mb-12',
+    colClass: 'gap-3.5',
+    cardClass: 'w-[110px] h-[110px] rounded-[10px] shadow-[2px_2px_10px_0px_#9BC2FF]',
+    delayStep: 40,
+  },
+  m: {
+    columns: mColumns,
+    wrapperClass: 'pt-4 mb-12 px-1',
+    colClass: 'gap-3',
+    cardClass: 'w-[78px] h-[78px] rounded-[8px] shadow-[2px_2px_8px_0px_#9BC2FF]',
+    delayStep: 30,
+  },
+}
+
+const breakpoint = ref('xl')
+const activeLayout = computed(() => LAYOUTS[breakpoint.value] || LAYOUTS.xl)
+
+const updateBreakpoint = () => {
+  if (typeof window === 'undefined') return
+  const w = window.innerWidth
+  if (w >= 1280) breakpoint.value = 'xl'
+  else if (w >= 1024) breakpoint.value = 'lg'
+  else if (w >= 768) breakpoint.value = 'md'
+  else breakpoint.value = 'm'
+}
+
+let mediaQueries = []
+const handleMediaChange = () => updateBreakpoint()
+
+const buildExpertSources = (exp) => {
+  if (!exp?.image) return []
+  const url = $pb.files.getURL(exp, exp.image, { thumb: '256x256' })
+
+  return [
+    {
+      src: url,
+      width: 128,
+      height: 128,
+      sizes: {
+        sm: '78px',
+        md: '110px',
+        lg: '96px',
+        xl: '128px',
+      },
+      modifiers: { fit: 'cover' },
+    },
+  ]
+}
+
 const fetchExperts = async () => {
   try {
     loading.value = true
     const resultList = await $pb.collection('ads_expert').getList(1, 25, {
       sort: 'created',
     })
-    expertList.value = resultList.items
+
+    expertList.value = resultList.items.map((exp) => ({
+      ...exp,
+      _sources: buildExpertSources(exp),
+    }))
   } catch (error) {
     console.error('Failed to fetch experts:', error)
   } finally {
@@ -209,7 +235,7 @@ const handleMeetTeam = () => {
 }
 
 const startCountAnimation = () => {
-  const duration = 1500 
+  const duration = 1500
   const steps = 40
   const stepTime = duration / steps
 
@@ -232,6 +258,16 @@ const startCountAnimation = () => {
 
 let observer = null
 onMounted(() => {
+  updateBreakpoint()
+
+  if ('matchMedia' in window) {
+    const mqXl = window.matchMedia('(min-width: 1280px)')
+    const mqLg = window.matchMedia('(min-width: 1024px)')
+    const mqMd = window.matchMedia('(min-width: 768px)')
+    mediaQueries = [mqXl, mqLg, mqMd]
+    mediaQueries.forEach((mq) => mq.addEventListener('change', handleMediaChange))
+  }
+
   fetchExperts()
 
   if ('IntersectionObserver' in window) {
@@ -260,6 +296,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  mediaQueries.forEach((mq) => mq.removeEventListener('change', handleMediaChange))
   if (observer) {
     observer.disconnect()
   }
@@ -268,49 +305,27 @@ onUnmounted(() => {
 
 <style scoped>
 .expert-card {
-  width: 128px;
-  height: 128px;
-  border-radius: 12px;
   overflow: hidden;
   background-color: #fff;
   transition: transform 0.3s ease;
-  box-shadow: 2px 2px 12px 0px #9BC2FF;
   opacity: 0;
 }
+
 .expert-card:hover {
   transform: translateY(-4px);
 }
 
-.expert-card-lg {
-  width: 96px;
-  height: 96px;
-  border-radius: 10px;
-  overflow: hidden;
-  background-color: #fff;
-  transition: transform 0.3s ease;
-  box-shadow: 2px 2px 10px 0px #9BC2FF;
-  opacity: 0;
+:deep(picture) {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.expert-card-md {
-  width: 110px;
-  height: 110px;
-  border-radius: 10px;
-  overflow: hidden;
-  background-color: #fff;
-  transition: transform 0.3s ease;
-  box-shadow: 2px 2px 10px 0px #9BC2FF;
-  opacity: 0;
-}
-
-.expert-card-m {
-  width: 78px;
-  height: 78px;
-  border-radius: 8px;
-  overflow: hidden;
-  background-color: #fff;
-  box-shadow: 2px 2px 8px 0px #9BC2FF;
-  opacity: 0;
+:deep(picture img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .skeleton-loader {

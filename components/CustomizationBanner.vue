@@ -1,16 +1,17 @@
 <template>
   <section class="w-full h-[518px] md:h-[800px] flex items-center relative overflow-hidden box-border bg-white">
     <div class="absolute inset-0 z-0 pointer-events-none">
-      <img
-        src="~/assets/image/custon_banner.png"
-        alt="Customization Banner PC"
-        class="hidden lg:block w-full h-full object-cover"
-      />
-      <img
-        src="~/assets/image/custon_banner_m.png"
-        alt="Customization Banner Mobile"
-        class="block lg:hidden w-full h-full object-cover"
-      />
+     <BoosterPicture
+      :sources="sources"
+      :formats="['webp', 'avif', 'jpg|jpeg|png']"
+      alt="Customization Banner"
+      title="Customization Banner"
+      :critical="true"
+      class="w-full h-full"
+      :img-attrs="{
+        class: 'block w-full h-full object-cover object-center'
+      }"
+    />
     </div>
 
     <div class="relative z-10 w-full max-w-site mx-auto px-[15px] md:px-[48px] xl:px-[64px]">
@@ -57,3 +58,23 @@
     </div>
   </section>
 </template>
+<script setup >
+import BoosterPicture from '#booster/components/BoosterPicture.vue'
+
+const sources = [
+  {
+    src: '/image/custon_banner.png',
+    width: 1920,
+    height: 800,
+     sizes: { xs: '100vw', sm: '100vw', md: '100vw', lg: '100vw', xl: '100vw', xxl: '100vw' },
+    media: '(min-width: 1024px)'
+  },
+  {
+    src: '/image/custon_banner_m.png',
+    width: 375,
+    height: 518,
+     sizes: { xs: '100vw', sm: '100vw', md: '100vw', lg: '100vw', xl: '100vw', xxl: '100vw' },
+    media: '(max-width: 1023px)'
+  }
+]
+</script>

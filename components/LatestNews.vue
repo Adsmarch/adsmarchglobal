@@ -77,26 +77,29 @@
                 :to="`/article/${item.slug || item.id}`"
                 class="bg-white rounded-[20px] p-5 border border-[#E9EBF1] hover:border-[#6253FC] hover:bg-[#EDF3FF] hover:shadow-[2px_3px_6px_0px_#6253FC52] transition-all duration-300 flex items-center gap-4 md:gap-[60px] group"
               >
-                <div class="w-[33%] rounded-[8px] overflow-hidden bg-[#EDF3FF] shrink-0">
-                  <img
-                    v-if="item.cover_image"
-                    :src="getFileUrl(item, item.cover_image, '600x0')"
-                    :alt="item.title"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    :loading="index < 2 ? 'eager' : 'lazy'"
-                    decoding="async"
+                <div class="news-cover-pc w-[33%] rounded-[8px] overflow-hidden bg-[#EDF3FF] shrink-0">
+                  <BoosterPicture
+                    v-if="item.cover_image && item._coverSources?.length"
+                    :sources="item._coverSources"
+                    :formats="['webp', 'avif', 'jpg|jpeg|png']"
+                    :alt="item.title || 'News cover'"
+                    :title="item.title || 'News cover'"
+                    class="block w-full h-full"
                   />
                 </div>
 
-                <div class="flex-1 flex flex-col justify-between py-2 pr-4">
+                <div class="flex-1 flex flex-col justify-between py-2 pr-4 min-w-0">
                   <div>
                     <span class="text-[14px] md:text-[20px] font-bold text-[#1763F5] group-hover:text-[#6253FC] capitalize block mb-3 md:mb-6">
-                      {{ item.category ? item.category.replace(/-/g, ' ') : 'News' }}
+                      {{ formatCategory(item.category) }}
                     </span>
                     <h3 class="text-[20px] md:text-[24px] font-bold text-[#111218] line-clamp-2 mb-2 md:mb-3 leading-[1.25] transition-colors">
                       {{ item.title }}
                     </h3>
-                    <p class="text-[14px] md:text-[16px] text-[#627293] leading-[1.5] line-clamp-2 mb-3 md:mb-6" v-html="item.shortdesc"></p>
+                    <div
+                      class="text-[14px] md:text-[16px] text-[#627293] leading-[1.5] line-clamp-2 mb-3 md:mb-6"
+                      v-html="item.shortdesc"
+                    />
                   </div>
                   <div class="text-[12px] md:text-[14px] text-[#A9B3C6]">
                     {{ item.publish_date || item.created?.split(' ')[0] }}
@@ -151,22 +154,26 @@
               class="w-full bg-white rounded-[16px] p-4 border border-[#E9EBF1] active:border-[#6253FC] transition-colors flex flex-col justify-between block"
             >
               <div>
-                <div class="w-full h-[174px] rounded-[4px] overflow-hidden mb-6 bg-white">
-                  <img
-                    v-if="item.cover_image"
-                    :src="getFileUrl(item, item.cover_image, '400x0')"
-                    loading="lazy"
-                    decoding="async"
-                    :alt="item.title"
-                    class="w-full h-full object-cover"
-                    :loading="index < 2 ? 'eager' : 'lazy'"
+                <div class="news-cover-m w-full h-[174px] rounded-[4px] overflow-hidden mb-6 bg-[#EDF3FF]">
+                  <BoosterPicture
+                    v-if="item.cover_image && item._coverSources?.length"
+                    :sources="item._coverSources"
+                    :formats="['webp', 'avif', 'jpg|jpeg|png']"
+                    :alt="item.title || 'News cover'"
+                    :title="item.title || 'News cover'"
+                    class="block w-full h-full"
                   />
                 </div>
                 <span class="text-[14px] font-bold text-[#1763F5] capitalize block mb-3">
-                  {{ item.category ? item.category.replace(/-/g, ' ') : 'News' }}
+                  {{ formatCategory(item.category) }}
                 </span>
-                <h3 class="text-[20px] font-bold text-[#111218] line-clamp-2 mb-2 leading-[1.25]">{{ item.title }}</h3>
-                <p class="text-[14px] text-[#627293] leading-[1.5] line-clamp-3 mb-3" v-html="item.shortdesc"></p>
+                <h3 class="text-[20px] font-bold text-[#111218] line-clamp-2 mb-2 leading-[1.25]">
+                  {{ item.title }}
+                </h3>
+                <div
+                  class="text-[14px] text-[#627293] leading-[1.5] line-clamp-3 mb-3"
+                  v-html="item.shortdesc"
+                />
               </div>
               <div class="text-[12px] text-[#627293]">
                 {{ item.publish_date || item.created?.split(' ')[0] }}
@@ -195,32 +202,12 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import BoosterPicture from '#booster/components/BoosterPicture.vue'
 
 const { $pb } = useNuxtApp()
 
 const sectionRef = ref(null)
 const switching = ref(false)
-
-const dynamicCategories = ref([{ label: 'All', value: 'all' }])
-const currentCategory = ref('all')
-
-const pcList = ref([])
-const pcPage = ref(1)
-const pcPerPage = 9
-const pcTotalPages = ref(1)
-
-const mobileList = ref([])
-const mobilePage = ref(1)
-const mobilePerPage = 6
-const mobileTotalPages = ref(1)
-const loadingMore = ref(false)
-
-const hasMoreMobile = computed(() => mobilePage.value < mobileTotalPages.value)
-
-const getFileUrl = (record, filename, thumb) => {
-  if (!record || !filename) return ''
-  return $pb.files.getURL(record, filename, thumb ? { thumb } : {})
-}
 
 const ARTICLE_FIELDS = [
   'id',
@@ -235,9 +222,12 @@ const ARTICLE_FIELDS = [
   'created'
 ].join(',')
 
+const pcPerPage = 9
+const mobilePerPage = 6
+
 const escapeFilter = (val) => String(val ?? '').replace(/"/g, '\\"')
 
-const getQueryFilter = (categoryValue = currentCategory.value) => {
+const getQueryFilter = (categoryValue = 'all') => {
   let filterStr = 'select = "published"'
   if (categoryValue !== 'all') {
     filterStr += ` && category = "${escapeFilter(categoryValue)}"`
@@ -245,73 +235,132 @@ const getQueryFilter = (categoryValue = currentCategory.value) => {
   return filterStr
 }
 
-const fetchCategories = async () => {
-  try {
-    const records = await $pb.collection('article').getFullList({
-      filter: 'select = "published"',
-      fields: 'category',
-      requestKey: null
-    })
-
-    const categoriesSet = new Set()
-    for (const item of records) {
-      if (item.category) categoriesSet.add(item.category)
-    }
-
-    dynamicCategories.value = [
-      { label: 'All', value: 'all' },
-      ...Array.from(categoriesSet).map((cat) => ({
-        label: String(cat).replace(/-/g, ' '),
-        value: cat
-      }))
-    ]
-  } catch (error) {
-    if (!error?.isAbort) {
-      console.error('Failed to fetch categories:', error)
-    }
-  }
+const getFileUrl = (record, filename, thumb) => {
+  if (!record || !filename) return ''
+  return $pb.files.getURL(record, filename, thumb ? { thumb } : {})
 }
 
-const fetchPcPage = async (page = 1, categoryValue = currentCategory.value) => {
+const buildNewsCoverSources = (item) => {
+  if (!item?.cover_image) return []
+
+  const url = getFileUrl(item, item.cover_image, '600x0')
+
+  return [
+    {
+      src: url,
+      width: 1000,
+      height: 571,
+      sizes: {
+        sm: '100vw',
+        md: '30vw',
+        lg: '30vw',
+        xl: '360px'
+      },
+      modifiers: { fit: 'cover' }
+    }
+  ]
+}
+
+const mapWithCoverSources = (items = []) =>
+  items.map((item) => ({
+    ...item,
+    _coverSources: buildNewsCoverSources(item)
+  }))
+
+const formatCategory = (category) => {
+  if (!category) return 'News'
+  const value = Array.isArray(category) ? category[0] : category
+  return String(value).replace(/-/g, ' ')
+}
+
+const fetchCategoriesData = async () => {
+  const records = await $pb.collection('article').getFullList({
+    filter: 'select = "published"',
+    fields: 'category',
+    requestKey: null
+  })
+
+  const categoriesSet = new Set()
+  for (const item of records) {
+    if (!item.category) continue
+    if (Array.isArray(item.category)) {
+      item.category.forEach((cat) => categoriesSet.add(cat))
+    } else {
+      categoriesSet.add(item.category)
+    }
+  }
+
+  return [
+    { label: 'All', value: 'all' },
+    ...Array.from(categoriesSet).map((cat) => ({
+      label: String(cat).replace(/-/g, ' '),
+      value: cat
+    }))
+  ]
+}
+
+const fetchPcListData = async (page = 1, categoryValue = 'all') => {
   const resultList = await $pb.collection('article').getList(page, pcPerPage, {
     sort: '-created',
     filter: getQueryFilter(categoryValue),
     fields: ARTICLE_FIELDS,
     requestKey: null
   })
-  pcList.value = resultList.items || []
-  pcPage.value = resultList.page || 1
-  pcTotalPages.value = resultList.totalPages || 1
-  return resultList
+
+  return {
+    items: mapWithCoverSources(resultList.items || []),
+    page: resultList.page || 1,
+    totalPages: resultList.totalPages || 1
+  }
 }
 
-const fetchMobilePage = async (page = 1, append = false, categoryValue = currentCategory.value) => {
+const fetchMobileListData = async (page = 1, categoryValue = 'all') => {
   const resultList = await $pb.collection('article').getList(page, mobilePerPage, {
     sort: '-created',
     filter: getQueryFilter(categoryValue),
     fields: ARTICLE_FIELDS,
     requestKey: null
   })
-  if (append) {
-    mobileList.value = [...mobileList.value, ...(resultList.items || [])]
-  } else {
-    mobileList.value = resultList.items || []
+
+  return {
+    items: mapWithCoverSources(resultList.items || []),
+    page: resultList.page || 1,
+    totalPages: resultList.totalPages || 1
   }
-  mobilePage.value = resultList.page || 1
-  mobileTotalPages.value = resultList.totalPages || 1
-  return resultList
 }
 
-const { pending } = await useAsyncData('latest-news-init', async () => {
-  await Promise.all([
-    fetchCategories(),
-    fetchPcPage(1, 'all'),
-    fetchMobilePage(1, false, 'all')
+const { data, pending } = await useAsyncData('latest-news-init', async () => {
+  const [categories, pcRes, mobileRes] = await Promise.all([
+    fetchCategoriesData(),
+    fetchPcListData(1, 'all'),
+    fetchMobileListData(1, 'all')
   ])
-  return true
+
+  return {
+    categories,
+    pc: pcRes,
+    mobile: mobileRes
+  }
 })
 
+const dynamicCategories = ref(
+  data.value?.categories?.length
+    ? data.value.categories
+    : [{ label: 'All', value: 'all' }]
+)
+const currentCategory = ref('all')
+
+const pcList = ref(data.value?.pc?.items || [])
+const pcPage = ref(data.value?.pc?.page || 1)
+const pcTotalPages = ref(data.value?.pc?.totalPages || 1)
+
+const mobileList = ref(data.value?.mobile?.items || [])
+const mobilePage = ref(data.value?.mobile?.page || 1)
+const mobileTotalPages = ref(data.value?.mobile?.totalPages || 1)
+const loadingMore = ref(false)
+
 const isLoading = computed(() => pending.value || switching.value)
+const hasMoreMobile = computed(() => mobilePage.value < mobileTotalPages.value)
 
 const handleCategoryChange = async (catValue) => {
   if (currentCategory.value === catValue) return
@@ -321,10 +370,18 @@ const handleCategoryChange = async (catValue) => {
   mobilePage.value = 1
 
   try {
-    await Promise.all([
-      fetchPcPage(1, catValue),
-      fetchMobilePage(1, false, catValue)
+    const [pcRes, mobileRes] = await Promise.all([
+      fetchPcListData(1, catValue),
+      fetchMobileListData(1, catValue)
     ])
+
+    pcList.value = pcRes.items
+    pcPage.value = pcRes.page
+    pcTotalPages.value = pcRes.totalPages
+
+    mobileList.value = mobileRes.items
+    mobilePage.value = mobileRes.page
+    mobileTotalPages.value = mobileRes.totalPages
   } catch (error) {
     if (!error?.isAbort) {
       console.error('Failed to filter articles:', error)
@@ -335,9 +392,18 @@ const handleCategoryChange = async (catValue) => {
 }
 
 const handlePcPageChange = async (targetPage) => {
-  if (targetPage === pcPage.value || targetPage < 1 || targetPage > pcTotalPages.value) return
+  if (
+    targetPage === pcPage.value ||
+    targetPage < 1 ||
+    targetPage > pcTotalPages.value
+  ) return
+
   try {
-    await fetchPcPage(targetPage, currentCategory.value)
+    const pcRes = await fetchPcListData(targetPage, currentCategory.value)
+    pcList.value = pcRes.items
+    pcPage.value = pcRes.page
+    pcTotalPages.value = pcRes.totalPages
+
     if (sectionRef.value && import.meta.client) {
       const top = sectionRef.value.getBoundingClientRect().top + window.scrollY - 80
       window.scrollTo({ top, behavior: 'smooth' })
@@ -353,7 +419,12 @@ const handleLoadMoreMobile = async () => {
   if (loadingMore.value || !hasMoreMobile.value) return
   loadingMore.value = true
   try {
-    await fetchMobilePage(mobilePage.value + 1, true, currentCategory.value)
+    const nextPage = mobilePage.value + 1
+    const mobileRes = await fetchMobileListData(nextPage, currentCategory.value)
+
+    mobileList.value = [...mobileList.value, ...mobileRes.items]
+    mobilePage.value = mobileRes.page
+    mobileTotalPages.value = mobileRes.totalPages
   } catch (error) {
     if (!error?.isAbort) {
       console.error('Failed to load more mobile articles:', error)
@@ -381,5 +452,28 @@ const paginationItems = computed(() => {
   -ms-overflow-style: none;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+}
+
+.news-cover-pc :deep(picture),
+.news-cover-m :deep(picture) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.news-cover-pc :deep(picture img),
+.news-cover-m :deep(picture img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.news-cover-pc :deep(picture img) {
+  transition: transform 0.5s ease;
+}
+
+.group:hover .news-cover-pc :deep(picture img) {
+  transform: scale(1.05);
 }
 </style>
