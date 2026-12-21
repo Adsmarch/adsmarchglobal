@@ -11,7 +11,7 @@ export default defineNuxtPlugin(() => {
       brandSetting: {
         brandName: "AdsmarchGlobal",
         brandSubTitle: "",
-        brandImg: "https://www.adsmarchglobal.com/footer-icon.svg",
+        brandImg: "https://www.adsmarchglobal.com/footer-icon.png",
         welcomeText: "Hi there!\nHow can I help you?",
         messageText: "Hello,\n I have a question about {{page_link}}",
         backgroundColor: "#00E785",
