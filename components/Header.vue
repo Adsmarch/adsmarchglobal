@@ -54,7 +54,7 @@
           <button 
             @click="open()" 
             class="hidden md:flex items-center px-4 py-2 rounded-full text-[13px] 2xl:text-[14px] transition-all duration-200 text-[#627293] hover:text-[#0043FF] hover:bg-[#E1EDFE] hover:[text-shadow:_0.6px_0_0_currentColor]">
-            connect
+            Connect
           </button>
           <NuxtLink 
               to="/customization" 
