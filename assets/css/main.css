@@ -18,6 +18,15 @@
   font-style: normal;
   font-display: swap;
 }
+html {
+  scroll-behavior: smooth;
+}
+
+/* 锚点跳转时补偿 sticky 头部高度，避免标题被遮挡 */
+section[id] {
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+
 body {
   font-family: 'Manrope', sans-serif;
 }
