@@ -13,14 +13,14 @@
       <Transition name="award-switch" mode="out-in">
         <div :key="activeCategory">
           <p class="text-[15px] md:text-[17px] font-bold text-[#6C3FF0] mb-1">
-            {{ activeIndex + 1 < 10 ? '0' + (activeIndex + 1) : activeIndex + 1 }} / 0{{ categories.length }}
+            {{ activeIndex + 1 < 10 ? '0' + (activeIndex + 1) : activeIndex + 1 }} / 0{{ categoryNames.length }}
           </p>
           <h3 class="text-[22px] md:text-[28px] font-extrabold text-[#111218] mb-6 md:mb-8">{{ activeCategory }}</h3>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             <button
               v-for="award in awards"
-              :key="award.no"
+              :key="award.id || award.title"
               type="button"
               class="group bg-white rounded-[16px] p-4 md:p-5 shadow-[0_4px_20px_rgba(17,18,24,0.04)] transition-shadow duration-300 hover:shadow-[0_8px_28px_rgba(108,63,240,0.12)] flex flex-row md:block items-center md:items-start text-left w-full"
               @click="openModal(award)"
@@ -71,16 +71,16 @@
       <div class="mt-12 md:mt-16 pt-8 md:pt-10 border-t border-[#D9DCE8]">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 items-center">
           <button
-            v-for="cat in categories"
-            :key="cat.name"
+            v-for="cat in categoryNames"
+            :key="cat"
             type="button"
             class="text-left text-[15px] md:text-[17px] transition-colors duration-300"
-            :class="activeCategory === cat.name
+            :class="activeCategory === cat
               ? 'text-[#6C3FF0] font-bold'
               : 'text-[#5A6478] font-normal hover:text-[#6C3FF0]'"
-            @click="activeCategory = cat.name"
+            @click="activeCategory = cat"
           >
-            {{ cat.name }}
+            {{ cat }}
           </button>
         </div>
       </div>
@@ -125,6 +125,77 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 
+const { $pb } = useNuxtApp()
+
+// 分类名称（固定）
+const categoryNames = ['Campaign Awards', 'Agency Awards', 'Brand & Event Honors', 'Finalists']
+
+const activeCategory = ref(categoryNames[0])
+
+const activeIndex = computed(() => categoryNames.indexOf(activeCategory.value))
+
+const awardRecords = ref([])
+
+const getFileUrl = (record, filename) => {
+  if (!record || !filename) return ''
+  return $pb.files.getURL(record, filename)
+}
+
+// 按 sort 排序（数字优先，其次字符串，相同则按创建时间）
+const parseSortOrder = (val) => {
+  const str = String(val ?? '').trim()
+  if (!str) return Number.POSITIVE_INFINITY
+  const num = Number(str)
+  return Number.isNaN(num) ? str : num
+}
+
+const sortAwardRecords = (list = []) => {
+  return [...list].sort((a, b) => {
+    const orderA = parseSortOrder(a?.sort)
+    const orderB = parseSortOrder(b?.sort)
+
+    if (typeof orderA === 'number' && typeof orderB === 'number') {
+      if (orderA !== orderB) return orderA - orderB
+    } else if (orderA !== orderB) {
+      return String(orderA).localeCompare(String(orderB))
+    }
+
+    const timeA = new Date(a?.created || 0).getTime()
+    const timeB = new Date(b?.created || 0).getTime()
+    return timeA - timeB
+  })
+}
+
+// 去除富文本标签，仅保留纯文本
+const stripHtml = (val) =>
+  String(val || '').replace(/<[^>]+>/g, ' ').replace(/&rsquo;/g, '’').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+
+// 当前分类展示的奖项（按 type 匹配分类名）
+const awards = computed(() =>
+  awardRecords.value
+    .filter((r) => String(r?.type || '').trim() === activeCategory.value)
+    .map((r) => ({
+      id: r.id,
+      year: String(r?.year || '').trim(),
+      title: String(r?.title || '').trim(),
+      tag: String(r?.subtitle || '').trim(),
+      description: stripHtml(r?.description),
+      image: getFileUrl(r, Array.isArray(r?.image) ? r.image[0] : r?.image)
+    }))
+)
+
+const fetchAwards = async () => {
+  try {
+    const list = await $pb.collection('awards_and_honors').getFullList({
+      sort: 'sort,created',
+      requestKey: null
+    })
+    awardRecords.value = sortAwardRecords(list || [])
+  } catch (error) {
+    console.error('Failed to fetch awards_and_honors:', error)
+  }
+}
+
 const activeAward = ref(null)
 
 const openModal = (award) => {
@@ -143,140 +214,13 @@ const onKeydown = (e) => {
 }
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  fetchAwards()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   document.body.style.overflow = ''
 })
-
-// 奖项分类：每个分类对应一组奖项（图片后续自行替换）
-const categories = [
-  {
-    name: 'Campaign Awards',
-    awards: [
-      {
-        no: '01',
-        year: '01 / 2026',
-        title: 'Tiger Roar Awards',
-        tag: 'E-commerce store management · GRAND PATIO',
-        description: 'AdsMarch received an Excellence Award for managing GRAND PATIO\'s online store.',
-        file: '01_Tiger_Roar.jpg',
-        image: 'https://apis.adsmarchglobal.com/api/files/pbc_2632533331/bd5ie91z9eo2h3p/frame_2117133931_2_v12gmkeemd.png'
-      },
-      {
-        no: '02',
-        year: '02 / 2025',
-        title: 'YouTube Works Awards China',
-        tag: 'Best Performance · MiniMax Hailuo AI',
-        description: 'MiniMax\'s Hailuo AI campaign won Best Performance at the 2025 YouTube Works Awards China.',
-        file: '02_YouTube_Works_China.jpg',
-        image: 'https://apis.adsmarchglobal.com/api/files/pbc_2632533331/5u3fua6qb2alzbf/image5_7xv1co9k4i_gwjuj8wwcx.jpg'
-      }
-    ]
-  },
-  {
-    name: 'Agency Awards',
-    awards: [
-      {
-        no: '03',
-        year: '03 / 2023',
-        title: 'Beluga Pioneer Awards',
-        tag: 'Cross-border e-commerce services',
-        description: 'AdsMarch received the annual award for outstanding service in cross-border e-commerce.',
-        file: '03_Beluga_Pioneer.jpg',
-        image: 'https://apis.adsmarchglobal.com/api/files/pbc_2632533331/gr3m9f0aoo5n8vw/frame_2117133931_3_ct1e7o6v4a.png'
-      },
-      {
-        no: '04',
-        year: '04 / 2024',
-        title: 'Google Agency Excellence Awards',
-        tag: 'Excellence Breakthrough · Greater China',
-        description: 'Google recognized AdsMarch with the Excellence Breakthrough award in Greater China.',
-        file: '04_Google_Excellence_Breakthrough.jpg',
-        image: 'https://cdn.shopify.com/s/files/1/0827/4552/4457/files/image4.jpg?v=1798007838'
-      },
-      {
-        no: '05',
-        year: '05 / 2025',
-        title: 'Top Brand Innovation Awards',
-        tag: 'AI marketing for international expansion',
-        description: 'The sixth TBI Awards recognized AdsMarch for helping Chinese AI companies grow in international markets.',
-        file: '05_TBI.jpg',
-        image: 'https://cdn.shopify.com/s/files/1/0827/4552/4457/files/1280X1280_1.jpg?v=1798007838'
-      }
-    ]
-  },
-  {
-    name: 'Brand & Event Honors',
-    awards: [
-      {
-        no: '06',
-        year: '06 / 2026',
-        title: 'Golden Sail Awards',
-        tag: 'Brand recognition · H1 2026',
-        description: 'AdsMarch received the H1 2026 brand recognition award at the seventh Golden Sail Awards.',
-        file: '06_Golden_Sail_2026_H1.jpg',
-        image: 'https://cdn.shopify.com/s/files/1/0827/4552/4457/files/image6.jpg?v=1798007838'
-      },
-      {
-        no: '07',
-        year: '07 / 2025',
-        title: 'Golden Sail Awards',
-        tag: 'Overseas popularity · H1 2025',
-        description: 'AdsMarch received the H1 2025 Overseas Popularity Award.',
-        file: '07_Golden_Sail_2025_H1.jpg',
-        image: 'https://cdn.shopify.com/s/files/1/0827/4552/4457/files/image7.jpg?v=1798007837'
-      },
-      {
-        no: '08',
-        year: '08 / 2025',
-        title: 'Huodongxing Organizer Award',
-        tag: 'Technology and business events',
-        description: 'Huodongxing recognized AdsMarch as a pioneering organizer of technology and business events.',
-        file: '08_Huodongxing.jpg',
-        image: 'https://cdn.shopify.com/s/files/1/0827/4552/4457/files/image8.jpg?v=1798007837'
-      }
-    ]
-  },
-  {
-    name: 'Finalists',
-    awards: [
-      {
-        no: '09',
-        year: '09 / 2024 · FINALIST',
-        finalist: true,
-        title: 'Google Agency Excellence Awards',
-        tag: 'Policy Champion · Mainland China',
-        description: 'AdsMarch was a finalist in the Policy Champion category for mainland China.',
-        file: '09_Google_Policy_Champion.jpg',
-        image: 'https://cdn.shopify.com/s/files/1/0827/4552/4457/files/5f7efed9-5998-4ccd-8afc-efeba0516362.jpg?v=1798007835'
-      },
-      {
-        no: '10',
-        year: '10 / 2024 · FINALIST',
-        finalist: true,
-        title: 'Google Agency Excellence Awards',
-        tag: 'Emerging Creative Agency · Mainland China',
-        description: 'AdsMarch was a finalist in the emerging creative agency category for mainland China.',
-        file: '10_Google_Emerging_Creative.jpg',
-        image: 'https://cdn.shopify.com/s/files/1/0827/4552/4457/files/9eeb6d30-5f29-4cac-9679-46894faaf386.jpg?v=1798007835'
-      }
-    ]
-  }
-]
-
-// 当前分类
-const activeCategory = ref(categories[0].name)
-
-const activeIndex = computed(() =>
-  categories.findIndex((c) => c.name === activeCategory.value)
-)
-
-// 当前展示的奖项列表
-const awards = computed(
-  () => categories.find((c) => c.name === activeCategory.value)?.awards || []
-)
 </script>
 
 <style scoped>
