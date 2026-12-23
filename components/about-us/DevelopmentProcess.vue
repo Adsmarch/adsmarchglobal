@@ -29,8 +29,8 @@
           Our founders came from Fortune Global 500 companies and leading Chinese internet firms. From our start in Beijing, we expanded into mobile games, AI tools, short-form dramas, travel apps and consumer brands.
         </p>
 
-        <!-- 年份行：与下方卡片列宽对齐，仅桌面端显示 -->
-        <div class="hidden md:grid md:grid-cols-5 md:gap-6 mb-4">
+        <!-- 年份行：与下方卡片列宽对齐，屏宽≥1024px 才按桌面端展示 -->
+        <div class="hidden min-[1024px]:grid min-[1024px]:grid-cols-5 min-[1024px]:gap-6 mb-4">
           <span
             v-for="item in milestones"
             :key="item.year"
@@ -40,22 +40,30 @@
           </span>
         </div>
 
-        <!-- 时间轴横线 + 卡片 -->
-        <div class="overflow-x-auto timeline-scroll -mx-[15px] px-[15px] md:mx-0 md:px-0">
-          <div class="relative flex gap-2 md:gap-6 w-max md:w-full min-w-full">
+        <!-- 时间轴横线 + 卡片（支持鼠标拖动） -->
+        <div
+          ref="timelineRef"
+          class="overflow-x-auto timeline-scroll -mx-[15px] px-[15px] min-[1024px]:mx-0 min-[1024px]:px-0"
+          :class="{ 'is-dragging': isDragging }"
+          @mousedown="onDragStart"
+          @mousemove="onDragMove"
+          @mouseup="onDragEnd"
+          @mouseleave="onDragEnd"
+        >
+          <div class="relative flex gap-2 min-[1024px]:gap-6 w-max min-[1024px]:w-full min-w-full select-none">
             <!-- 贯穿横线 -->
             <div class="absolute left-0 right-0 top-0 h-[2px] bg-[#6C3FF0]"></div>
 
             <div
               v-for="item in milestones"
               :key="item.year"
-              class="relative w-[220px] sm:w-[240px] md:w-auto md:flex-1 shrink-0 md:shrink pt-[14px]"
+              class="relative w-[220px] sm:w-[240px] min-[1024px]:w-auto min-[1024px]:flex-1 shrink-0 min-[1024px]:shrink pt-[14px]"
             >
               <!-- 卡片 -->
-              <div class="bg-white rounded-[12px] border border-[#E9EBF1] p-5 md:p-6 min-h-[190px] md:min-h-[210px] shadow-[0_2px_10px_rgba(17,18,24,0.04)]">
-                <div class="md:hidden text-[26px] font-extrabold text-[#6C3FF0] leading-[1.2] mb-3">{{ item.year }}</div>
-                <h3 class="text-[16px] md:text-[18px] font-bold text-[#111218] mb-3">{{ item.title }}</h3>
-                <p class="text-[13px] md:text-[14px] leading-[1.6] text-[#627293]">{{ item.description }}</p>
+              <div class="bg-white rounded-[12px] border border-[#E9EBF1] p-5 min-[1024px]:p-6 min-h-[190px] min-[1024px]:min-h-[210px] shadow-[0_2px_10px_rgba(17,18,24,0.04)]">
+                <div class="min-[1024px]:hidden text-[26px] font-extrabold text-[#6C3FF0] leading-[1.2] mb-3">{{ item.year }}</div>
+                <h3 class="text-[16px] min-[1024px]:text-[18px] font-bold text-[#111218] mb-3">{{ item.title }}</h3>
+                <p class="text-[13px] min-[1024px]:text-[14px] leading-[1.6] text-[#627293]">{{ item.description }}</p>
               </div>
             </div>
           </div>
@@ -66,6 +74,38 @@
 </template>
 
 <script setup>
+import { ref, onBeforeUnmount } from 'vue'
+
+// 时间轴鼠标拖动
+const timelineRef = ref(null)
+const isDragging = ref(false)
+let dragStartX = 0
+let dragStartScroll = 0
+
+const onDragStart = (e) => {
+  const el = timelineRef.value
+  if (!el) return
+  isDragging.value = true
+  dragStartX = e.pageX
+  dragStartScroll = el.scrollLeft
+}
+
+const onDragMove = (e) => {
+  if (!isDragging.value) return
+  const el = timelineRef.value
+  if (!el) return
+  e.preventDefault()
+  el.scrollLeft = dragStartScroll - (e.pageX - dragStartX)
+}
+
+const onDragEnd = () => {
+  isDragging.value = false
+}
+
+onBeforeUnmount(() => {
+  isDragging.value = false
+})
+
 const stats = [
   { value: '200+', label: 'Team members' },
   { value: '1,000+', label: 'Brands served' },
@@ -107,8 +147,14 @@ const milestones = [
 .timeline-scroll {
   scrollbar-width: none;
   -ms-overflow-style: none;
+  cursor: grab;
 }
 .timeline-scroll::-webkit-scrollbar {
   display: none;
+}
+/* 拖动中：抓取中光标，并禁止选中文本 */
+.timeline-scroll.is-dragging {
+  cursor: grabbing;
+  user-select: none;
 }
 </style>
