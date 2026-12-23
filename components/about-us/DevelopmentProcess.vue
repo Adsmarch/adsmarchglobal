@@ -59,7 +59,6 @@
               :key="item.year"
               class="relative w-[220px] sm:w-[240px] min-[1024px]:w-auto min-[1024px]:flex-1 shrink-0 min-[1024px]:shrink pt-[14px]"
             >
-              <!-- 卡片 -->
               <div class="bg-white rounded-[12px] border border-[#E9EBF1] p-5 min-[1024px]:p-6 min-h-[190px] min-[1024px]:min-h-[210px] shadow-[0_2px_10px_rgba(17,18,24,0.04)]">
                 <div class="min-[1024px]:hidden text-[26px] font-extrabold text-[#6C3FF0] leading-[1.2] mb-3">{{ item.year }}</div>
                 <h3 class="text-[16px] min-[1024px]:text-[18px] font-bold text-[#111218] mb-3">{{ item.title }}</h3>
@@ -85,6 +84,8 @@ let dragStartScroll = 0
 const onDragStart = (e) => {
   const el = timelineRef.value
   if (!el) return
+  // ≥1024px 内容无横向溢出时不启用拖动
+  if (el.scrollWidth <= el.clientWidth) return
   isDragging.value = true
   dragStartX = e.pageX
   dragStartScroll = el.scrollLeft
@@ -147,14 +148,19 @@ const milestones = [
 .timeline-scroll {
   scrollbar-width: none;
   -ms-overflow-style: none;
-  cursor: grab;
 }
 .timeline-scroll::-webkit-scrollbar {
   display: none;
 }
-/* 拖动中：抓取中光标，并禁止选中文本 */
-.timeline-scroll.is-dragging {
-  cursor: grabbing;
-  user-select: none;
+/* 仅 <1024px 时显示可拖动光标 */
+@media (max-width: 1023px) {
+  .timeline-scroll {
+    cursor: grab;
+  }
+  /* 拖动中：抓取中光标，并禁止选中文本 */
+  .timeline-scroll.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
 }
 </style>
