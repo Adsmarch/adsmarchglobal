@@ -30,6 +30,9 @@
             <p class="text-[#627293]">
               <span class="block sm:inline-block">Beijing (Headquarters), Shanghai,</span> Xi'an, Jinan, Nantong
             </p>
+             <p class="text-[#627293]">
+              <span class="block sm:inline-block">北京麦炽科技有限公司</span>
+            </p>
           </div>
         </div>
 
