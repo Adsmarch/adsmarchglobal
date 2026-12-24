@@ -33,6 +33,9 @@
              <p class="text-[#627293]">
               <span class="block sm:inline-block">北京麦炽科技有限公司</span>
             </p>
+             <p class="text-[#627293]">
+              <span class="block sm:inline-block">北京市海淀区中关村东路8号东升大厦AB座九层906A单元</span>
+            </p>
           </div>
         </div>
 
