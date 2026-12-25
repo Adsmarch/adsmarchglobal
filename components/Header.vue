@@ -187,7 +187,7 @@ import ecommerceSvg from '../assets/image/menu/ecommerce.svg'
 import creativeSvg from '../assets/image/menu/creative.svg'
 import influencerSvg from '../assets/image/menu/marketing.svg'
 import seoGeoSvg from '../assets/image/menu/seo-geo.svg'
-import shopifySvg from '../assets/image/Shopify-Nav.svg'
+import shopifySvg from '../assets/image/shopify-nav.svg'
 
 const route = useRoute()
 
