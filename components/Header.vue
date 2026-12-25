@@ -187,6 +187,7 @@ import ecommerceSvg from '../assets/image/menu/ecommerce.svg'
 import creativeSvg from '../assets/image/menu/creative.svg'
 import influencerSvg from '../assets/image/menu/marketing.svg'
 import seoGeoSvg from '../assets/image/menu/seo-geo.svg'
+import shopifySvg from '../assets/image/Shopify-Nav.svg'
 
 const route = useRoute()
 
@@ -249,7 +250,8 @@ const navList = [
       { title: 'E-commerce Management & Growth',svg:ecommerceSvg, path: '/services/ecommerce-management-growth' },
       { title: 'Creative Strategy & Production',svg:creativeSvg, path: '/services/creative-strategy-production' },
       { title: 'Influencer & Creator Marketing',svg:influencerSvg, path: '/services/influencer-creator-marketing' },
-      { title: 'SEO / GEO',svg:seoGeoSvg, path: '/services/seo-geo' }
+      { title: 'SEO / GEO',svg:seoGeoSvg, path: '/services/seo-geo' },
+      { title: 'Shopify Development',svg:shopifySvg, path: '/services/shopify-development' }
     ]
   },
   { title: 'Case', path: '/case' },

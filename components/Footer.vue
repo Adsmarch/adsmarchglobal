@@ -64,6 +64,8 @@
               <li><nuxt-link to="/services/creative-strategy-production" class="hover:text-[#1763F5] transition-colors">Creative Strategy & Production</nuxt-link></li>
               <li><nuxt-link to="/services/influencer-creator-marketing" class="hover:text-[#1763F5] transition-colors">Influencer & Creator Marketing</nuxt-link></li>
               <li><nuxt-link to="/services/seo-geo" class="hover:text-[#1763F5] transition-colors">SEO / GEO</nuxt-link></li>
+              <li><nuxt-link to="/services/shopify-development" class="hover:text-[#1763F5] transition-colors">Shopify Development</nuxt-link></li>
+
             </ul>
           </div>
 
